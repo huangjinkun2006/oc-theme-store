@@ -77,8 +77,10 @@ OC Theme Studio · 主题商店后端（可自托管 / 可部署到任意 Python
     POST /api/themes/{id}/comments      发表评论（需登录，X-User-Token）
     DELETE /api/themes/{id}/comments/{cid}  删除评论（本人或管理员）
 
-数据存储：纯文件系统，无数据库依赖。每个主题一个目录：
-    store_data/themes/<id>/meta.json + package.zip + previews/
+数据存储：主题与评论仍是文件系统；账号/会话可选 MySQL 持久化。
+    设置 STORE_DB_HOST/NAME/USER/PASSWORD 后自动启用数据库，并把历史
+    users.json 一次性迁移进去；未设置时保持原来的 JSON 文件模式。
+    每个主题一个目录：store_data/themes/<id>/meta.json + package.zip + previews/
 注意：部分免费托管平台使用临时磁盘，重启会清空上传内容。
       生产使用请挂载持久磁盘（见 README / render.yaml / docker-compose.yml）。
 """
@@ -106,6 +108,13 @@ import uvicorn
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, HTMLResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
+
+try:
+    import pymysql
+    from pymysql.cursors import DictCursor
+except ImportError:  # 本地未装数据库驱动时继续走 JSON 模式
+    pymysql = None
+    DictCursor = None
 
 # ---------------------------------------------------------------------------
 # 配置
@@ -301,6 +310,60 @@ def version_file(tid: str, version: str) -> Optional[Path]:
     return None
 
 
+# ---- 预览图缩略图：卡片/轮播/详情用小图，原图仅作全尺寸兜底 ----
+# 背景：卡片直接引用 1-2MB 原图时首页要拉 17MB+，慢网络下大量超时，
+# 触发前端 onerror 把卡片替换成「无预览图」。缩略图缓存在 thumbs/ 下。
+THUMB_MAX_W = 960
+THUMB_QUALITY = 80
+THUMB_EXTS = (".png", ".jpg", ".jpeg", ".gif", ".webp")
+
+
+def thumbs_dir(tid: str) -> Path:
+    return theme_dir(tid) / "thumbs"
+
+
+def ensure_thumb(src: Path, tid: str) -> Optional[str]:
+    """为预览图生成 JPEG 缩略图（最长边 960），返回其 URL；失败返回 None。
+
+    幂等：缩略图比源文件新则直接复用，源图更新后自动重生成。"""
+    try:
+        from PIL import Image
+    except Exception:
+        return None
+    try:
+        if not src.is_file() or src.suffix.lower() not in THUMB_EXTS:
+            return None
+        tdir = thumbs_dir(tid)
+        tdir.mkdir(parents=True, exist_ok=True)
+        dest = tdir / (src.stem + ".jpg")
+        if dest.is_file() and dest.stat().st_mtime >= src.stat().st_mtime:
+            return f"/files/{tid}/thumbs/{dest.name}"
+        im = Image.open(src)
+        if im.mode != "RGB":
+            if im.mode in ("RGBA", "LA", "P"):
+                # 带透明通道的铺白底再转 RGB，避免转 JPEG 出现黑块
+                im = im.convert("RGBA")
+                bg = Image.new("RGB", im.size, (255, 255, 255))
+                bg.paste(im, mask=im.split()[-1])
+                im = bg
+            else:
+                im = im.convert("RGB")
+        im.thumbnail((THUMB_MAX_W, THUMB_MAX_W), Image.LANCZOS)
+        im.save(dest, "JPEG", quality=THUMB_QUALITY, optimize=True)
+        return f"/files/{tid}/thumbs/{dest.name}"
+    except Exception:
+        return None
+
+
+def thumb_url_for(tid: str, url: str) -> str:
+    """把 /files/{tid}/previews/x.png 映射成缩略图 URL；生成失败回退原图 URL。"""
+    if not url or "/previews/" not in url:
+        return url
+    name = Path(url.split("?", 1)[0]).name
+    u = ensure_thumb(theme_dir(tid) / "previews" / name, tid)
+    return u or url
+
+
 def to_public(meta: dict, include_versions: bool = False) -> dict:
     """内部元数据 -> 客户端 StoreTheme 需要的字段。"""
     cat = normalize_category(meta.get("category"))
@@ -325,6 +388,9 @@ def to_public(meta: dict, include_versions: bool = False) -> dict:
         cover = f"/files/{tid}/previews/{meta['cover']}"
         if cover in previews:
             thumbnail = cover
+    # 展示用小图：卡片/轮播/详情画廊都走缩略图，原图列表保留在 previews 里
+    previews_thumb = [thumb_url_for(tid, u) for u in previews]
+    thumbnail = thumb_url_for(tid, thumbnail)
     result = {
         "id": tid,
         "name": meta.get("name", ""),
@@ -339,6 +405,7 @@ def to_public(meta: dict, include_versions: bool = False) -> dict:
         "categoryLabel": CATEGORY_LABELS[cat],
         "thumbnail": thumbnail,
         "previews": previews,
+        "previewsThumb": previews_thumb,
         "cover": meta.get("cover", ""),
         "download": f"/api/themes/{tid}/download",
         "previewCount": len(previews) or meta.get("previewCount", 0),
@@ -560,6 +627,7 @@ def seed_if_needed():
 
 @app.on_event("startup")
 def on_startup():
+    init_account_db()
     seed_if_needed()
 
 
@@ -697,13 +765,14 @@ def clear_fails(ip: str):
 # ---------------------------------------------------------------------------
 # 普通用户账号（注册 / 登录 / 评论）
 #
-# 与管理员体系完全分离：独立的用户表（users.json，用户名小写为键）、
-# 独立的会话表与失败限速。密码只存 sha256$salt$hash，明文不落盘。
+# 与管理员体系完全分离：独立的用户表（用户名小写为键）、独立的会话表与
+# 失败限速。配置 STORE_DB_* 后走 MySQL，启动时把历史 users.json 一次性
+# 迁移进去；未配置时保持原来的 JSON 文件模式。密码只存哈希，明文不落盘。
 # 评论按主题存 comments.json，删除权限为「本人或管理员」。
 # ---------------------------------------------------------------------------
 USERS_FILE = DATA / "users.json"
 _USERS_LOCK = threading.Lock()
-_USER_SESSIONS: dict = {}       # token -> {"exp": float, "user": str, "key": str}
+_USER_SESSIONS: dict = {}       # 仅 JSON 模式使用
 USER_SESSION_HOURS = max(1, int(os.environ.get("STORE_USER_SESSION_HOURS", "72")))
 USER_MAX_FAILS = max(1, int(os.environ.get("STORE_USER_MAX_FAILS", "8")))
 USER_LOCK_SECONDS = max(1, int(os.environ.get("STORE_USER_LOCK_SECONDS", "60")))
@@ -713,8 +782,177 @@ USER_FAILS: dict = {}
 REG_PER_HOUR = max(1, int(os.environ.get("STORE_REG_PER_HOUR", "5")))
 _REG_LOG: dict = {}             # ip -> [timestamp, ...]
 
+_DB_HOST = os.environ.get("STORE_DB_HOST", "").strip()
+_DB_PORT = int(os.environ.get("STORE_DB_PORT", "3306") or 3306)
+_DB_NAME = os.environ.get("STORE_DB_NAME", "").strip()
+_DB_USER = os.environ.get("STORE_DB_USER", "").strip()
+_DB_PASSWORD = os.environ.get("STORE_DB_PASSWORD", "")
+_DB_CHARSET = os.environ.get("STORE_DB_CHARSET", "utf8mb4").strip() or "utf8mb4"
+DB_ENABLED = bool(_DB_HOST and _DB_NAME and _DB_USER and pymysql)
+_DB_READY = False
+_DB_INIT_LOCK = threading.Lock()
+
+
+def _db_connect():
+    if not DB_ENABLED:
+        raise RuntimeError("账号数据库未启用")
+    return pymysql.connect(
+        host=_DB_HOST, port=_DB_PORT, user=_DB_USER, password=_DB_PASSWORD,
+        database=_DB_NAME, charset=_DB_CHARSET, cursorclass=DictCursor,
+        autocommit=False, connect_timeout=5, read_timeout=10, write_timeout=10,
+    )
+
+
+def _db_rows(sql: str, args=()) -> list:
+    init_account_db()
+    conn = _db_connect()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(sql, args)
+            return list(cur.fetchall() or [])
+    finally:
+        conn.close()
+
+
+def _db_run(sql: str, args=()):
+    init_account_db()
+    conn = _db_connect()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(sql, args)
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def init_account_db():
+    """建表并做一次性 users.json 迁移；已有数据时绝不覆盖。"""
+    global _DB_READY
+    if not DB_ENABLED or _DB_READY:
+        return
+    with _DB_INIT_LOCK:
+        if _DB_READY:
+            return
+        conn = _db_connect()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS oc_store_users (
+                        user_key VARCHAR(64) NOT NULL,
+                        name VARCHAR(64) NOT NULL,
+                        nick VARCHAR(64) NOT NULL DEFAULT '',
+                        pwd_hash VARCHAR(255) NOT NULL,
+                        bio VARCHAR(255) NOT NULL DEFAULT '',
+                        avatar VARCHAR(128) DEFAULT NULL,
+                        created VARCHAR(32) NOT NULL,
+                        admin TINYINT(1) NOT NULL DEFAULT 0,
+                        PRIMARY KEY (user_key)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                """)
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS oc_store_sessions (
+                        token VARCHAR(128) NOT NULL,
+                        user_key VARCHAR(64) NOT NULL,
+                        display VARCHAR(64) NOT NULL DEFAULT '',
+                        login VARCHAR(64) NOT NULL DEFAULT '',
+                        expires_at DOUBLE NOT NULL,
+                        created_at DOUBLE NOT NULL,
+                        PRIMARY KEY (token),
+                        KEY idx_user_key (user_key),
+                        KEY idx_expires_at (expires_at)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                """)
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS oc_store_login_fails (
+                        ip VARCHAR(64) NOT NULL,
+                        fail_count INT NOT NULL DEFAULT 0,
+                        until_at DOUBLE NOT NULL DEFAULT 0,
+                        last_at DOUBLE NOT NULL DEFAULT 0,
+                        PRIMARY KEY (ip)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                """)
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS oc_store_reg_log (
+                        id BIGINT NOT NULL AUTO_INCREMENT,
+                        ip VARCHAR(64) NOT NULL,
+                        created_at DOUBLE NOT NULL,
+                        PRIMARY KEY (id),
+                        KEY idx_ip_time (ip, created_at)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                """)
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS oc_store_meta (
+                        meta_key VARCHAR(64) NOT NULL,
+                        meta_value VARCHAR(255) NOT NULL,
+                        PRIMARY KEY (meta_key)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                """)
+                cur.execute("SELECT meta_value FROM oc_store_meta WHERE meta_key=%s",
+                            ("users_json_migrated",))
+                if not cur.fetchone():
+                    cur.execute("SELECT COUNT(*) AS n FROM oc_store_users")
+                    count = int(cur.fetchone()["n"])
+                    migrated = 0
+                    if count == 0 and USERS_FILE.exists():
+                        try:
+                            raw = json.loads(USERS_FILE.read_text(encoding="utf-8"))
+                        except Exception:
+                            raw = {}
+                        if isinstance(raw, dict):
+                            for key, rec in raw.items():
+                                if not isinstance(rec, dict):
+                                    continue
+                                cur.execute("""
+                                    INSERT INTO oc_store_users
+                                        (user_key, name, nick, pwd_hash, bio, avatar, created, admin)
+                                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                                """, (
+                                    str(key).lower(), str(rec.get("name") or key),
+                                    str(rec.get("nick") or ""), str(rec.get("pwd") or ""),
+                                    str(rec.get("bio") or ""), rec.get("avatar") or None,
+                                    str(rec.get("created") or now_iso()),
+                                    1 if rec.get("admin") else 0,
+                                ))
+                                migrated += 1
+                    cur.execute("""
+                        INSERT INTO oc_store_meta (meta_key, meta_value) VALUES (%s, %s)
+                        ON DUPLICATE KEY UPDATE meta_value=VALUES(meta_value)
+                    """, ("users_json_migrated", now_iso()))
+                    if migrated:
+                        print(f"[account-db] 已从 users.json 迁移 {migrated} 个账号")
+            conn.commit()
+            _DB_READY = True
+            print(f"[account-db] MySQL 已启用：{_DB_NAME} @ {_DB_HOST}:{_DB_PORT}")
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
 
 def load_users() -> dict:
+    if DB_ENABLED:
+        rows = _db_rows("""
+            SELECT user_key, name, nick, pwd_hash, bio, avatar, created, admin
+            FROM oc_store_users
+        """)
+        users = {}
+        for r in rows:
+            rec = {
+                "name": str(r["name"] or r["user_key"]),
+                "nick": str(r["nick"] or ""),
+                "pwd": str(r["pwd_hash"] or ""),
+                "bio": str(r["bio"] or ""),
+                "created": str(r["created"] or ""),
+                "admin": bool(r["admin"]),
+            }
+            if r["avatar"]:
+                rec["avatar"] = str(r["avatar"])
+            users[str(r["user_key"])] = rec
+        return users
     if not USERS_FILE.exists():
         return {}
     try:
@@ -725,6 +963,42 @@ def load_users() -> dict:
 
 
 def save_users(users: dict):
+    if DB_ENABLED:
+        init_account_db()
+        conn = _db_connect()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT user_key FROM oc_store_users")
+                existing = {str(r["user_key"]) for r in (cur.fetchall() or [])}
+                wanted = set()
+                for key, rec in users.items():
+                    key = str(key)
+                    wanted.add(key)
+                    cur.execute("""
+                        INSERT INTO oc_store_users
+                            (user_key, name, nick, pwd_hash, bio, avatar, created, admin)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                        ON DUPLICATE KEY UPDATE
+                            name=VALUES(name), nick=VALUES(nick),
+                            pwd_hash=VALUES(pwd_hash), bio=VALUES(bio),
+                            avatar=VALUES(avatar), created=VALUES(created),
+                            admin=VALUES(admin)
+                    """, (
+                        key, str(rec.get("name") or key), str(rec.get("nick") or ""),
+                        str(rec.get("pwd") or ""), str(rec.get("bio") or ""),
+                        rec.get("avatar") or None,
+                        str(rec.get("created") or now_iso()),
+                        1 if rec.get("admin") else 0,
+                    ))
+                for stale in existing - wanted:
+                    cur.execute("DELETE FROM oc_store_users WHERE user_key=%s", (stale,))
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+        return
     tmp = DATA / ("users_" + uuid.uuid4().hex[:8] + ".tmp")
     tmp.write_text(json.dumps(users, ensure_ascii=False, indent=2), encoding="utf-8")
     tmp.replace(USERS_FILE)
@@ -789,6 +1063,14 @@ def verify_password(pwd: str, stored: str) -> bool:
 def new_user_session(display: str, key: str, login: str):
     tok = secrets.token_urlsafe(32)
     exp = time.time() + USER_SESSION_HOURS * 3600
+    if DB_ENABLED:
+        now = time.time()
+        _db_run("DELETE FROM oc_store_sessions WHERE expires_at <= %s", (now,))
+        _db_run("""
+            INSERT INTO oc_store_sessions (token, user_key, display, login, expires_at, created_at)
+            VALUES (%s, %s, %s, %s, %s, %s)
+        """, (tok, key, str(display or ""), str(login or ""), exp, now))
+        return tok, exp
     with _USERS_LOCK:
         now = time.time()
         for k in [k for k, v in _USER_SESSIONS.items() if v["exp"] <= now]:
@@ -800,6 +1082,29 @@ def new_user_session(display: str, key: str, login: str):
 def user_session(tok: str) -> Optional[dict]:
     if not tok:
         return None
+    if DB_ENABLED:
+        rows = _db_rows("""
+            SELECT user_key, display, login, expires_at
+            FROM oc_store_sessions WHERE token=%s
+        """, (tok,))
+        if not rows:
+            return None
+        row = rows[0]
+        if float(row["expires_at"] or 0) <= time.time():
+            _db_run("DELETE FROM oc_store_sessions WHERE token=%s", (tok,))
+            return None
+        # 用户被删或改名的旧会话立即失效，避免残留 token 继续有权。
+        owner = _db_rows("SELECT name FROM oc_store_users WHERE user_key=%s",
+                         (str(row["user_key"]),))
+        if not owner:
+            _db_run("DELETE FROM oc_store_sessions WHERE token=%s", (tok,))
+            return None
+        return {
+            "exp": float(row["expires_at"]),
+            "user": str(row["display"] or ""),
+            "key": str(row["user_key"]),
+            "login": str(row["login"] or ""),
+        }
     with _USERS_LOCK:
         rec = _USER_SESSIONS.get(tok)
         if not rec:
@@ -811,6 +1116,10 @@ def user_session(tok: str) -> Optional[dict]:
 
 
 def drop_user_session(tok: str):
+    if DB_ENABLED:
+        if tok:
+            _db_run("DELETE FROM oc_store_sessions WHERE token=%s", (tok,))
+        return
     with _USERS_LOCK:
         _USER_SESSIONS.pop(tok, None)
 
@@ -820,6 +1129,21 @@ def user_token_from(request: Request) -> str:
 
 
 def user_locked_seconds(ip: str) -> int:
+    if DB_ENABLED:
+        rows = _db_rows("""
+            SELECT fail_count, until_at, last_at FROM oc_store_login_fails WHERE ip=%s
+        """, (ip,))
+        if not rows:
+            return 0
+        st = rows[0]
+        now = time.time()
+        until = float(st["until_at"] or 0)
+        left = until - now
+        if left > 0:
+            return int(left) + 1
+        if until > 0 or now - float(st["last_at"] or 0) > USER_LOCK_SECONDS:
+            _db_run("DELETE FROM oc_store_login_fails WHERE ip=%s", (ip,))
+        return 0
     with _USERS_LOCK:
         st = USER_FAILS.get(ip)
         if not st:
@@ -834,6 +1158,40 @@ def user_locked_seconds(ip: str) -> int:
 
 
 def user_note_fail(ip: str) -> int:
+    if DB_ENABLED:
+        with _USERS_LOCK:
+            conn = _db_connect()
+            try:
+                with conn.cursor() as cur:
+                    cur.execute("""
+                        SELECT fail_count, until_at, last_at
+                        FROM oc_store_login_fails WHERE ip=%s FOR UPDATE
+                    """, (ip,))
+                    row = cur.fetchone()
+                    now = time.time()
+                    until = float(row["until_at"] or 0) if row else 0.0
+                    if until > now:
+                        conn.commit()
+                        return int(until - now) + 1
+                    count = (int(row["fail_count"] or 0) + 1) if row else 1
+                    locked = count >= USER_MAX_FAILS
+                    until = now + USER_LOCK_SECONDS if locked else 0.0
+                    if locked:
+                        count = 0
+                    cur.execute("""
+                        INSERT INTO oc_store_login_fails (ip, fail_count, until_at, last_at)
+                        VALUES (%s, %s, %s, %s)
+                        ON DUPLICATE KEY UPDATE
+                            fail_count=VALUES(fail_count), until_at=VALUES(until_at),
+                            last_at=VALUES(last_at)
+                    """, (ip, count, until, now))
+                conn.commit()
+                return USER_LOCK_SECONDS if locked else 0
+            except Exception:
+                conn.rollback()
+                raise
+            finally:
+                conn.close()
     with _USERS_LOCK:
         st = USER_FAILS.get(ip, {"count": 0, "until": 0.0, "last": 0.0})
         st["count"] += 1
@@ -848,6 +1206,9 @@ def user_note_fail(ip: str) -> int:
 
 
 def user_clear_fails(ip: str):
+    if DB_ENABLED:
+        _db_run("DELETE FROM oc_store_login_fails WHERE ip=%s", (ip,))
+        return
     with _USERS_LOCK:
         USER_FAILS.pop(ip, None)
 
@@ -855,6 +1216,12 @@ def user_clear_fails(ip: str):
 def reg_allowed(ip: str) -> bool:
     """每 IP 每小时限注册 N 个，防批量刷号。"""
     now = time.time()
+    if DB_ENABLED:
+        rows = _db_rows("""
+            SELECT created_at FROM oc_store_reg_log
+            WHERE ip=%s AND created_at > %s
+        """, (ip, now - 3600))
+        return len(rows) < REG_PER_HOUR
     with _USERS_LOCK:
         log = [t for t in _REG_LOG.get(ip, []) if now - t < 3600]
         _REG_LOG[ip] = log
@@ -862,6 +1229,10 @@ def reg_allowed(ip: str) -> bool:
 
 
 def reg_note(ip: str):
+    if DB_ENABLED:
+        _db_run("INSERT INTO oc_store_reg_log (ip, created_at) VALUES (%s, %s)",
+                (ip, time.time()))
+        return
     with _USERS_LOCK:
         _REG_LOG.setdefault(ip, []).append(time.time())
 
@@ -1282,6 +1653,10 @@ def delete_preview(tid: str, fname: str, request: Request):
     if not target.exists() or not target.is_file():
         raise HTTPException(status_code=404, detail="预览图不存在")
     target.unlink()
+    try:
+        (thumbs_dir(tid) / (target.stem + ".jpg")).unlink()
+    except Exception:
+        pass
     was_cover = m.get("cover") == fname
     if was_cover:
         m.pop("cover", None)
@@ -1452,13 +1827,27 @@ def user_session_check(request: Request):
 def _migrate_user_identity(old_key: str, new_key: str, new_name: str,
                            old_display: str, new_display: str):
     """用户名/昵称变更后同步会话、主题归属与评论显示名，避免主页链接断裂。"""
-    with _USERS_LOCK:
-        for sess in _USER_SESSIONS.values():
-            if str(sess.get("key") or "") == old_key:
-                sess["key"] = new_key
-                sess["login"] = new_name
-                if sess.get("user") == old_display:
-                    sess["user"] = new_display
+    if DB_ENABLED:
+        if old_display:
+            _db_run("""
+                UPDATE oc_store_sessions
+                SET user_key=%s, login=%s,
+                    display=CASE WHEN display=%s THEN %s ELSE display END
+                WHERE user_key=%s
+            """, (new_key, new_name, old_display, new_display, old_key))
+        else:
+            _db_run("""
+                UPDATE oc_store_sessions
+                SET user_key=%s, login=%s WHERE user_key=%s
+            """, (new_key, new_name, old_key))
+    else:
+        with _USERS_LOCK:
+            for sess in _USER_SESSIONS.values():
+                if str(sess.get("key") or "") == old_key:
+                    sess["key"] = new_key
+                    sess["login"] = new_name
+                    if sess.get("user") == old_display:
+                        sess["user"] = new_display
     for mp in THEMES_DIR.glob("*/meta.json"):
         try:
             m = json.loads(mp.read_text(encoding="utf-8"))
