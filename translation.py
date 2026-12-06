@@ -60,7 +60,7 @@ def model_name() -> str:
     return os.environ.get("STORE_TRANSLATE_MODEL", "workbuddy/hy4flash-free").strip()
 
 
-def allow_request(ip: str, limit: int = 30, window: int = 300) -> bool:
+def allow_request(ip: str, limit: int = 60, window: int = 300) -> bool:
     """Tiny in-process throttle; enough to stop a runaway tab, not a DDoS."""
     now = time.time()
     with _RATE_LOCK:

@@ -3116,6 +3116,13 @@ window.addEventListener('hashchange',function(){
           else { delete attempted[lang][batch[i]]; retryAfter[lang][batch[i]] = Date.now() + 60000; }
         });
         if (lang === cur) setTimeout(function () { applyI18n(); }, 0);
+      } else {
+        // Rate limited / server error: allow a retry shortly instead of
+        // leaving theme copy stuck in Chinese for the whole session.
+        batch.forEach(function (t) {
+          delete attempted[lang][t];
+          retryAfter[lang][t] = Date.now() + 60000;
+        });
       }
     }).catch(function () {}).finally(function () {
       translating = false;
