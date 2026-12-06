@@ -43,7 +43,7 @@ OC Theme Studio · 主题商店后端（可自托管 / 可部署到任意 Python
 接口（App 与网页共用）：
     GET  /                       网页商店首页
     GET  /api/health             健康检查 JSON
-    POST /api/translate          用模型翻译主题文案（texts + target，1~20 条）
+    POST /api/translate          用模型翻译主题文案（texts + target，1~40 条）
     GET  /api/categories         主题分类列表与数量
     GET  /api/themes             主题列表（可用 ?category= 过滤）
     GET  /api/themes/{id}        主题详情
@@ -1331,8 +1331,8 @@ async def api_translate(request: Request):
         raise HTTPException(status_code=400, detail="请求体必须是 JSON")
     texts = body.get("texts") if isinstance(body, dict) else None
     target = body.get("target") if isinstance(body, dict) else None
-    if not isinstance(texts, list) or not texts or len(texts) > 20:
-        raise HTTPException(status_code=400, detail="texts 需为 1~20 条字符串")
+    if not isinstance(texts, list) or not texts or len(texts) > 40:
+        raise HTTPException(status_code=400, detail="texts 需为 1~40 条字符串")
     if target not in ("en", "ja", "ko"):
         raise HTTPException(status_code=400, detail="target 需为 en / ja / ko")
     clean = [str(t)[:200].strip() for t in texts if str(t).strip()]
