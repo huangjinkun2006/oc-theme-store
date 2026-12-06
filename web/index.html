@@ -2958,6 +2958,13 @@ window.addEventListener('hashchange',function(){
   try { cur = localStorage.getItem("oc_lang") || "zh"; } catch (e) {}
   if (cur !== "zh" && !DICT[cur]) cur = "zh";
 
+  // Model translations for user-authored theme copy. Static UI strings stay in
+  // DICT above; anything still Chinese after that lookup is sent to the server
+  // once per language, then cached here and on disk.
+  var DYN = { en: {}, ja: {}, ko: {} };
+  var attempted = { en: {}, ja: {}, ko: {} };
+  var translating = false;
+
   function trText(src) {
     if (cur === "zh") return src;
     var d = DICT[cur] || {};
@@ -2972,6 +2979,7 @@ window.addEventListener('hashchange',function(){
         return v === undefined ? "{n}" : v;
       });
     }
+    if (DYN[cur] && DYN[cur][src] != null) return DYN[cur][src];
     return src;
   }
 
@@ -3039,13 +3047,57 @@ window.addEventListener('hashchange',function(){
   };
   window.currentLang = function () { return cur; };
 
+  // Send still-Chinese, user-authored strings (theme names / descriptions) to
+  // the model-backed /api/translate endpoint. attempted[] makes this a one-shot
+  // per phrase per language, so the MutationObserver cannot create a loop.
+  function translateDynamic(root) {
+    if (cur === "zh" || translating) return;
+    var lang = cur;
+    var walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentNode;
+        return p && (p.nodeName === "SCRIPT" || p.nodeName === "STYLE")
+          ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var batch = [], n;
+    while ((n = walker.nextNode())) {
+      var raw = n.__zh;
+      if (!raw || raw.length > 120 || !/[\u4e00-\u9fff]/.test(raw)) continue;
+      if (DICT[lang] && (DICT[lang][raw] != null || DICT[lang][raw.replace(/\d+/g, "{n}")] != null)) continue;
+      if (DYN[lang][raw] != null || attempted[lang][raw]) continue;
+      attempted[lang][raw] = 1;
+      batch.push(raw);
+      if (batch.length >= 40) break;
+    }
+    if (!batch.length) return;
+    translating = true;
+    fetch("/api/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ texts: batch, target: lang })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.ok && Array.isArray(d.translations)) {
+        d.translations.forEach(function (v, i) {
+          if (v && v !== batch[i]) DYN[lang][batch[i]] = v;
+        });
+        if (lang === cur) applyI18n();
+      }
+    }).catch(function () {}).finally(function () {
+      translating = false;
+      // Pick up anything rendered while the request was in flight.
+      setTimeout(function () { translateDynamic(document.body); }, 80);
+    });
+  }
+
   function boot() {
     applyI18n();
+    translateDynamic(document.body);
     // 动态渲染（主题卡片、评论、弹窗）也要跟着换语言，用观察器兜底。
     var timer = null;
     var mo = new MutationObserver(function () {
       if (timer) clearTimeout(timer);
-      timer = setTimeout(function () { applyI18n(); }, 60);
+      timer = setTimeout(function () { applyI18n(); translateDynamic(document.body); }, 60);
     });
     mo.observe(document.body, { childList: true, subtree: true, characterData: true });
   }

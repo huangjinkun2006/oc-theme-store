@@ -43,6 +43,7 @@ OC Theme Studio · 主题商店后端（可自托管 / 可部署到任意 Python
 接口（App 与网页共用）：
     GET  /                       网页商店首页
     GET  /api/health             健康检查 JSON
+    POST /api/translate          用模型翻译主题文案（texts + target，1~20 条）
     GET  /api/categories         主题分类列表与数量
     GET  /api/themes             主题列表（可用 ?category= 过滤）
     GET  /api/themes/{id}        主题详情
@@ -115,6 +116,11 @@ try:
 except ImportError:  # 本地未装数据库驱动时继续走 JSON 模式
     pymysql = None
     DictCursor = None
+
+try:
+    import translation as theme_translation
+except ImportError:  # 翻译模块缺失时接口返回明确错误，不影响商店其它功能
+    theme_translation = None
 
 # ---------------------------------------------------------------------------
 # 配置
@@ -1301,6 +1307,41 @@ def serve_web_static(filename: str):
 @app.get("/api/health")
 def health():
     return {"ok": True, "service": TITLE, "themes": len(list_meta())}
+
+
+@app.post("/api/translate")
+async def api_translate(request: Request):
+    """Translate dynamic theme copy (name / description) for the website i18n.
+
+    Static UI strings are translated by the bundled dictionary in index.html;
+    this endpoint is only for user-authored theme text. Results are cached and
+    a model failure falls back to the original Chinese strings.
+    """
+    if theme_translation is None:
+        return JSONResponse({"ok": False, "error": "translation_unavailable",
+                             "translations": []}, status_code=503)
+    ip = request.client.host if request.client else "unknown"
+    if not theme_translation.allow_request(ip):
+        return JSONResponse({"ok": False, "error": "rate_limited",
+                             "translations": []}, status_code=429)
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="请求体必须是 JSON")
+    texts = body.get("texts") if isinstance(body, dict) else None
+    target = body.get("target") if isinstance(body, dict) else None
+    if not isinstance(texts, list) or not texts or len(texts) > 20:
+        raise HTTPException(status_code=400, detail="texts 需为 1~20 条字符串")
+    if target not in ("en", "ja", "ko"):
+        raise HTTPException(status_code=400, detail="target 需为 en / ja / ko")
+    clean = [str(t)[:200].strip() for t in texts if str(t).strip()]
+    if not clean:
+        return {"ok": True, "translations": []}
+    if not theme_translation.configured():
+        return {"ok": False, "error": "translation_not_configured",
+                "translations": clean}
+    out = theme_translation.translate(clean, target)
+    return {"ok": True, "translations": out, "model": theme_translation.model_name()}
 
 
 @app.get("/api/categories")
