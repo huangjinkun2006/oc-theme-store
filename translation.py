@@ -123,7 +123,7 @@ def translate(texts: list, target: str) -> list:
             {"role": "user", "content": prompt},
         ],
         "temperature": 0.2,
-        "max_tokens": min(5000, 240 * len(pending) + 400),
+        "max_tokens": min(8000, 600 * len(pending) + 2000),
     }).encode("utf-8")
     req = url_request.Request(
         base + "/chat/completions", data=payload,
