@@ -1335,7 +1335,7 @@ async def api_translate(request: Request):
         raise HTTPException(status_code=400, detail="texts 需为 1~40 条字符串")
     if target not in ("en", "ja", "ko"):
         raise HTTPException(status_code=400, detail="target 需为 en / ja / ko")
-    clean = [str(t)[:200].strip() for t in texts if str(t).strip()]
+    clean = [str(t)[:400].strip() for t in texts if str(t).strip()]
     if not clean:
         return {"ok": True, "translations": []}
     if not theme_translation.configured():

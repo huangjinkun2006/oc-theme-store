@@ -3073,7 +3073,7 @@ window.addEventListener('hashchange',function(){
     var batch = [], n;
     function queueText(raw, node) {
       raw = (raw || "").trim();
-      if (!raw || raw.length > 120 || !/[\u4e00-\u9fff]/.test(raw)) return false;
+      if (!raw || raw.length > 320 || !/[\u4e00-\u9fff]/.test(raw)) return false;
       if (DICT[lang] && (DICT[lang][raw] != null || DICT[lang][raw.replace(/\d+/g, "{n}")] != null)) return false;
       if (DYN[lang][raw] != null || attempted[lang][raw]) return false;
       attempted[lang][raw] = 1;
