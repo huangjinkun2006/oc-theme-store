@@ -3044,7 +3044,12 @@ window.addEventListener('hashchange',function(){
     if (l !== "zh" && !DICT[l]) l = "zh";
     cur = l;
     try { localStorage.setItem("oc_lang", l); } catch (e) {}
+    // A request for the previous language may still be in flight. Its response
+    // is ignored via the lang === cur check below; clear the flag so the new
+    // language can start its own batch immediately.
+    translating = false;
     applyI18n();
+    translateDynamic(document.body);
   };
   window.currentLang = function () { return cur; };
   window.__i18nDebug = function () {
