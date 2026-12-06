@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="64x64" href="/static/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/favicon-180.png">
 <title>OC Theme Studio · 主题商店</title>
 <style>
 
@@ -29,6 +31,7 @@
   .brand{display:flex;align-items:center;gap:12px}
   .brand .logo{width:42px;height:42px;border-radius:11px;background:var(--accent);color:#fff;
     display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;letter-spacing:.5px}
+  .brand img.logo{object-fit:cover;display:block;flex:0 0 auto}
   h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.2px}
   .sub{color:var(--muted);font-size:12.5px;margin-top:3px}
   .admin-btn{background:var(--surface);color:var(--muted);border:1px solid var(--line2);border-radius:9px;
@@ -376,6 +379,296 @@
     .pc-thumb{width:64px;height:42px}
   }
 
+  /* weekly featured */
+  .weekly{margin:22px 0 0}
+  .weekly-head{display:flex;align-items:center;gap:10px;margin-bottom:13px;flex-wrap:wrap}
+  .weekly-head h2{font-size:13px;margin:0;font-weight:700;display:flex;align-items:center;gap:9px}
+  .weekly-star{width:24px;height:24px;border-radius:8px;background:linear-gradient(135deg,#f59e0b,#f97316);
+    color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;
+    box-shadow:0 4px 10px rgba(245,158,11,.28)}
+  .weekly-note{font-size:11.5px;color:var(--muted)}
+  .weekly-note b{color:#b45309;font-weight:700}
+  .weekly-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .weekly-grid:has(.weekly-card:only-child){grid-template-columns:minmax(0,1fr)}
+  .weekly-grid:has(.weekly-card:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .weekly-card{position:relative;border:1px solid var(--line);border-radius:13px;overflow:hidden;
+    background:var(--surface);box-shadow:var(--shadow);cursor:pointer;display:flex;flex-direction:column;
+    transition:transform .18s,box-shadow .18s,border-color .18s}
+  .weekly-card:hover{transform:translateY(-3px);border-color:var(--line2);box-shadow:0 8px 26px rgba(22,35,60,.11)}
+  .weekly-thumb{aspect-ratio:16/9;background:#eef2f7;overflow:hidden;position:relative}
+  .weekly-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+  .weekly-card:hover .weekly-thumb img{transform:scale(1.04)}
+  .weekly-tag{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:5px;
+    background:rgba(12,18,32,.72);color:#fff;font-size:10.5px;font-weight:750;border-radius:999px;
+    padding:4px 10px;letter-spacing:.2px}
+  .weekly-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .weekly-name{font-weight:700;font-size:13.5px;line-height:1.4;color:var(--text)}
+  .weekly-meta{font-size:11px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .weekly-desc{font-size:12px;color:#5b6879;line-height:1.6;flex:1;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  @media(max-width:900px){.weekly-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:600px){.weekly-grid{grid-template-columns:1fr}}
+
+  /* homepage carousel */
+  .hero{position:relative;margin:22px 0 4px;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    box-shadow:var(--shadow);background:#111827;height:clamp(220px,28vw,360px)}
+  .hero-track{display:flex;height:100%;transition:transform .55s cubic-bezier(.22,.61,.36,1)}
+  .hero-slide{position:relative;flex:0 0 100%;height:100%;overflow:hidden;cursor:pointer;
+    background:linear-gradient(135deg,#2563eb 0%,#7c3aed 55%,#0ea5e9 100%)}
+  .hero-slide img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s}
+  .hero-slide:hover img{transform:scale(1.03)}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(10,18,36,.78) 0%,rgba(10,18,36,.35) 48%,rgba(10,18,36,.08) 100%)}
+  .hero-copy{position:absolute;left:clamp(58px,7vw,86px);right:clamp(58px,7vw,86px);bottom:clamp(22px,4vw,42px);
+    color:#fff;max-width:620px}
+  .hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:4px 11px;font-size:11px;font-weight:700;
+    letter-spacing:.2px}
+  .hero-title{font-size:clamp(20px,3vw,34px);font-weight:800;line-height:1.2;margin:10px 0 8px;
+    text-shadow:0 2px 14px rgba(0,0,0,.22)}
+  .hero-desc{font-size:clamp(12px,1.3vw,15px);color:rgba(255,255,255,.86);line-height:1.7;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .hero-cta{margin-top:16px;display:inline-flex;align-items:center;gap:7px;background:#fff;color:#1d4ed8;
+    border-radius:999px;padding:9px 16px;font-size:12.5px;font-weight:750;box-shadow:0 6px 18px rgba(0,0,0,.16)}
+  .hero-arrow{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.35);background:rgba(12,18,32,.32);color:#fff;font-size:22px;line-height:1;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+  .hero-arrow:hover{background:rgba(12,18,32,.55)}
+  .hero-prev{left:14px}.hero-next{right:14px}
+  .hero-dots{position:absolute;right:18px;bottom:16px;display:flex;gap:8px;align-items:center}
+  .hero-dot{width:8px;height:8px;border:0;border-radius:999px;background:rgba(255,255,255,.42);cursor:pointer;
+    padding:0;transition:.2s}
+  .hero-dot.on{width:22px;background:#fff}
+  @media(max-width:700px){
+    .hero{height:210px;margin-top:16px;border-radius:13px}
+    .hero-desc{display:none}
+    .hero-title{margin:8px 0 10px}
+    .hero-cta{margin-top:10px;padding:8px 13px}
+    .hero-arrow{width:32px;height:32px;font-size:18px}
+  }
+
+  /* ============ 官网升级（2026-12-03，16:50 去营销化改版）============ */
+  /* 数据统计：无图标、无彩色，纯数字 */
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 0}
+  .stat{background:transparent;border:0;border-left:2px solid var(--line2);padding:2px 0 2px 14px;
+    display:flex;align-items:baseline;gap:8px}
+  .stat .v{font-size:20px;font-weight:750;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--text)}
+  .stat .k{font-size:11.5px;color:var(--muted)}
+  @media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr);gap:16px}}
+
+  /* 区块通用标题 */
+  .sec-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:34px 0 16px;flex-wrap:wrap}
+  .sec-head h2{font-size:17px;margin:0;font-weight:700;letter-spacing:.1px}
+  .sec-head .kicker{font-size:10px;font-weight:700;letter-spacing:1.4px;color:var(--muted);
+    text-transform:uppercase;display:block;margin-bottom:3px}
+  .sec-head .desc{font-size:12px;color:var(--muted);margin:0}
+
+  /* App 下载：白底细边框，像 release 卡片，不要渐变和徽章 */
+  .app-cta{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:18px;align-items:center;
+    background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .app-cta .app-icon{width:64px;height:64px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .app-cta .app-icon img{width:100%;height:100%;object-fit:cover;display:block}
+  .app-cta .app-info{min-width:0}
+  .app-cta .app-info h3{font-size:15px;margin:0 0 5px;font-weight:700}
+  .app-cta .app-info p{margin:0;font-size:12px;color:var(--muted);line-height:1.65}
+  .app-cta .app-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;
+    font:11px var(--mono);color:var(--muted)}
+  .app-cta .app-meta span{white-space:nowrap}
+  .app-cta .app-act{display:flex;flex-direction:column;align-items:stretch}
+  .app-dl{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    background:var(--surface);color:var(--accent);border:1px solid var(--line2);border-radius:8px;
+    padding:9px 16px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
+  .app-dl:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .app-ver{display:none}
+  @media(max-width:700px){
+    .app-cta{grid-template-columns:52px minmax(0,1fr);gap:12px;padding:14px}
+    .app-cta .app-icon{width:52px;height:52px;border-radius:11px}
+    .app-cta .app-info h3{font-size:13px;margin-bottom:3px}
+    .app-cta .app-info p{font-size:11px;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+      display:-webkit-box;overflow:hidden}
+    .app-cta .app-meta{margin-top:5px;font-size:10px;gap:8px}
+    .app-cta .app-act{grid-column:1/-1;margin-top:2px}
+    .app-dl{padding:8px;font-size:11.5px}
+  }
+
+  /* 功能：编号代替花哨图标 */
+  .features{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+  .feature{background:transparent;border:0;border-top:2px solid var(--line2);padding:14px 0 0}
+  .feature .fn{font:700 11px var(--mono);color:var(--muted);margin-bottom:9px;letter-spacing:.5px}
+  .feature h4{font-size:13px;margin:0 0 6px;font-weight:700}
+  .feature p{font-size:12px;color:var(--muted);line-height:1.7;margin:0}
+  @media(max-width:900px){.features{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.features{grid-template-columns:1fr}}
+
+  /* 上传面板收起 */
+  .panel-toggle{display:none;align-items:center;justify-content:space-between;width:100%;
+    background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:14px 16px;
+    box-shadow:var(--shadow);cursor:pointer;font-size:13px;font-weight:700;color:var(--text)}
+  .panel-toggle .pt-left{display:flex;align-items:center;gap:10px}
+  .panel-toggle .pt-ico{width:30px;height:30px;border-radius:9px;background:var(--accent-soft);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;font-size:15px}
+  .panel-toggle .pt-arrow{color:var(--muted);font-size:12px;transition:transform .2s}
+  aside.collapsed .panel-toggle{display:flex}
+  aside.collapsed .panel{display:none}
+  .panel-toggle.open .pt-arrow{transform:rotate(180deg)}
+  .panel-back{display:none;background:none;border:0;color:var(--accent);font-size:12px;font-weight:650;
+    cursor:pointer;padding:0 0 12px}
+  aside.expanded .panel-back{display:block}
+
+  /* 空状态缩略图：用分类图标代替空白 */
+  .thumb .ph-icon{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--accent-soft),#dbeafe);
+    color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:20px;
+    box-shadow:0 2px 8px rgba(37,99,235,.12)}
+
+  /* ============ 移动端（参考小米主题商店的布局，不套营销皮）============ */
+  .mobile-tabbar{display:none}
+
+  @media(max-width:700px){
+    /* 底部导航常驻，内容留出空间 */
+    body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+    .wrap{padding-bottom:28px}
+
+    /* 顶部：压缩 header，去掉备案地址栏的移动版拥挤 */
+    header .wrap{padding-top:14px;padding-bottom:14px}
+    h1{font-size:16px}
+    .brand img.logo{width:34px;height:34px;border-radius:9px}
+    .sub{font-size:11px;line-height:1.5}
+    .head-actions{gap:6px}
+    .user-btn,.admin-btn{padding:7px 11px!important;font-size:11.5px!important}
+
+    /* 地址栏：移动版折成一行，按钮只留图标 */
+    .bar{margin-top:12px;padding:7px 10px;gap:6px}
+    .bar .lbl{display:none}
+    .bar code{font-size:10.5px;min-width:0}
+    .bar button{padding:5px 8px;font-size:11px}
+
+    /* hero：更高、文案靠下；加深遮罩保证花哨主题图上文字仍可读 */
+    .hero{height:230px!important;border-radius:12px!important}
+    .hero-shade{background:linear-gradient(0deg,rgba(8,14,28,.92) 0%,rgba(8,14,28,.6) 42%,rgba(8,14,28,.15) 100%)!important}
+    .hero-copy{left:20px!important;right:20px!important;bottom:24px!important}
+    .hero-title{font-size:18px!important;line-height:1.35!important}
+    .hero-cta{padding:8px 13px!important;font-size:11.5px!important}
+    .hero-arrow{width:28px;height:28px;font-size:16px!important}
+
+    /* 统计：一行四个 */
+    .stats{gap:0!important;grid-template-columns:repeat(4,1fr)!important;margin-top:16px}
+    .stat{border-left:0!important;border-right:1px solid var(--line)!important;padding:0 6px!important;
+      flex-direction:column;gap:2px;align-items:flex-start}
+    .stat:last-child{border-right:0}
+    .stat .v{font-size:17px}
+    .stat .k{font-size:10px}
+
+    /* 搜索 + 分类 一起吸顶（sticky 只对直接容器生效，故包一层共同容器） */
+    .sticky-head{position:sticky;top:0;z-index:20;margin:14px -24px 0;padding:0 24px 8px;
+      background:rgba(244,246,250,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+    .toolbar{margin:0;padding:10px 0 0;background:none;border:0}
+    .search{padding:10px 12px}
+    .result-info{font-size:11px}
+
+    /* 分类：横滑图标入口（小米主题商店风格） */
+    .cats{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;
+      margin:12px 0 0;padding:0;gap:10px;scrollbar-width:none}
+    .cats::-webkit-scrollbar{display:none}
+    .cat{flex:0 0 auto;border-radius:10px;padding:9px 13px;font-size:12px;
+      display:flex;align-items:center;gap:6px}
+    .cat .n{font-size:10px;margin-left:0;background:rgba(0,0,0,.05);border-radius:8px;padding:1px 6px}
+    .cat.on .n{background:rgba(255,255,255,.22)}
+
+    /* 手机主栏强制收缩：1fr 的 auto 最小值会被内容撑破，改用 minmax(0,1fr) */
+    .cols{grid-template-columns:minmax(0,1fr)!important}
+
+    /* 主题卡片：双列网格（小米主题商店风格） */
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+    .card .thumb{aspect-ratio:16/10}
+    .card .body{padding:9px 10px 10px;gap:5px}
+    .card .name{font-size:12.5px;-webkit-line-clamp:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .card .meta{font-size:10px;gap:5px}
+    .card .cat-badge{font-size:9px;padding:1px 5px}
+    .card .author-av{width:15px;height:15px;font-size:8px;border-radius:5px}
+    .card .desc{display:none}
+    .card .tags{display:none}
+    .card .row{margin-top:0;padding-top:7px;gap:4px}
+    .card .row .meta{font-size:9.5px}
+    .card .dl{font-size:10px;padding:5px 9px;border-radius:6px}
+
+    /* 每周精选：双列（与前两个 :has 规则数量一致，自动适配） */
+    .weekly-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+    .weekly-thumb{aspect-ratio:16/10}
+    .weekly-body{padding:9px 10px 10px;gap:4px}
+    .weekly-name{font-size:12.5px}
+    .weekly-meta{font-size:10px;gap:5px}
+    .weekly-desc{display:none}
+
+    /* 功能：两列 */
+    .features{grid-template-columns:repeat(2,1fr)!important;gap:16px}
+    .feature{padding-top:10px}
+    .feature .fn{font-size:9.5px;margin-bottom:6px}
+    .feature h4{font-size:12px}
+    .feature p{font-size:10.5px;line-height:1.55}
+    .sec-head{margin:28px 0 12px}
+    .sec-head h2{font-size:15px}
+    .sec-head .desc{font-size:11px}
+
+    /* 底部 Tab 栏 */
+    .mobile-tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;
+      height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+      background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(22,35,60,.06)}
+    .mobile-tabbar button{background:none;border:0;color:var(--muted);display:flex;flex-direction:column;
+      align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:600;cursor:pointer;padding:4px 0}
+    .mobile-tabbar button .ti{font-size:17px;line-height:1.1}
+    .mobile-tabbar button.on{color:var(--accent)}
+
+    /* ===== 四个 Tab 独立分页 ===== */
+    /* 默认（首页）：全部营销区 + 主题列表可见；上传/个人页由 JS 控制 */
+    /* 分类页：隐藏营销区，只留主题列表 + 分类横滑 */
+    body[data-page="cat"] #hero,
+    body[data-page="cat"] #stats,
+    body[data-page="cat"] .sec-head,
+    body[data-page="cat"] .app-cta,
+    body[data-page="cat"] #weekly,
+    body[data-page="cat"] .features{display:none!important}
+    body[data-page="cat"] .sticky-head{margin-top:16px}
+    body[data-page="cat"] #uploadAside{display:none!important}
+
+    /* 上传页：隐藏营销区与主题列表，上传面板独占 */
+    body[data-page="up"] #hero,
+    body[data-page="up"] #stats,
+    body[data-page="up"] .sec-head,
+    body[data-page="up"] .app-cta,
+    body[data-page="up"] #weekly,
+    body[data-page="up"] .features,
+    body[data-page="up"] #mainCols > section{display:none!important}
+    body[data-page="up"] #mainCols{gap:0}
+    body[data-page="up"] #uploadAside{display:block!important;width:100%}
+    body[data-page="up"] #uploadAside.collapsed{display:none!important}
+    body[data-page="up"] #uploadAside .panel-toggle{display:none!important}
+
+    /* 我的页：隐藏全部商店内容，只留个人主页 */
+    body[data-page="me"] #hero,
+    body[data-page="me"] #stats,
+    body[data-page="me"] .sec-head,
+    body[data-page="me"] .app-cta,
+    body[data-page="me"] #weekly,
+    body[data-page="me"] .features,
+    body[data-page="me"] #mainCols{display:none!important}
+    body[data-page="me"] .foot{display:none}
+    /* 个人主页显隐完全交给 showProfileView/closeProfileView 的内联 display，
+       保证从任意页点作者头像都能正常打开，不在 CSS 里强制 */
+  }
+
+
+    /* ===== 多语言切换（2026-12-06）===== */
+    .lang-select{appearance:none;-webkit-appearance:none;background:var(--surface);
+      border:1px solid var(--line);color:var(--text);border-radius:9px;
+      padding:7px 26px 7px 10px;font-size:12px;font-weight:600;cursor:pointer;
+      background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
+                       linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+      background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;
+      background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+    .lang-select:hover{border-color:var(--accent)}
+    @media (max-width:640px){
+      .lang-select{padding:6px 22px 6px 8px;font-size:11px}
+    }
 </style>
 </head>
 <body>
@@ -383,10 +676,16 @@
   <div class="wrap">
     <div class="head-top">
       <div>
-        <div class="brand"><span class="logo">OC</span><div><h1>OC Theme Studio · 主题商店</h1></div></div>
+        <div class="brand"><img class="logo" src="/static/favicon.png" alt="OC Theme Studio"><div><h1>OC Theme Studio · 主题商店</h1></div></div>
         <div class="sub">按完整主题 / 图标区 / 背景区 / 字体区 / EFI 配置包浏览、下载并上传 OpenCore 资源 — 任何平台都能通过浏览器参与</div>
       </div>
       <div class="head-actions">
+        <select class="lang-select" id="langSelect" onchange="setLang(this.value)" aria-label="Language">
+          <option value="zh">中文</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+        </select>
         <button class="user-btn" id="userBtn" onclick="onUserButton()">登录 / 注册</button>
         <button class="admin-btn" id="adminBtn" onclick="openAdmin()">管理员登录</button>
       </div>
@@ -400,6 +699,74 @@
 </header>
 
 <div class="wrap">
+  <!-- 首页精选主题轮播 -->
+  <div class="hero" id="hero" aria-label="精选主题轮播">
+    <div class="hero-track" id="heroTrack">
+      <div class="hero-slide">
+        <div class="hero-shade"></div>
+        <div class="hero-copy">
+        <div class="hero-badge">✦ OC Theme Studio</div>
+        <div class="hero-title">可视化编辑你的 OpenCore 主题</div>
+        <div class="hero-desc">图标、背景、字体与 EFI 配置包的可视化编辑。在 App 里直接浏览、下载并应用本站主题。</div>
+        <div class="hero-cta">开始浏览主题 →</div>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="hero-arrow hero-prev" id="heroPrev" aria-label="上一张">‹</button>
+    <button type="button" class="hero-arrow hero-next" id="heroNext" aria-label="下一张">›</button>
+    <div class="hero-dots" id="heroDots"></div>
+  </div>
+
+  <!-- 数据统计 -->
+  <div class="stats" id="stats">
+    <div class="stat"><div class="v" id="statThemes">—</div><div class="k">主题</div></div>
+    <div class="stat"><div class="v" id="statDownloads">—</div><div class="k">下载</div></div>
+    <div class="stat"><div class="v" id="statAuthors">—</div><div class="k">创作者</div></div>
+    <div class="stat"><div class="v" id="statCats">—</div><div class="k">分类</div></div>
+  </div>
+
+  <!-- 桌面应用 -->
+  <div class="sec-head">
+    <div><span class="kicker">Desktop</span><h2>OC Theme Studio 桌面版</h2></div>
+    <p class="desc">macOS 原生应用，可直接应用商店里的主题</p>
+  </div>
+  <div class="app-cta">
+    <div class="app-icon"><img src="/static/favicon.png" alt="OC Theme Studio"></div>
+    <div class="app-info">
+      <h3>OC Theme Studio</h3>
+      <p>图形化编辑 OpenCore 启动项图标、背景与字体，生成 EFI 配置包。也可在本机直接浏览、下载并应用本站主题。</p>
+      <div class="app-meta"><span>macOS</span><span id="appVersion">版本查询中…</span></div>
+    </div>
+    <div class="app-act">
+      <a class="app-dl" id="appDownload" href="/api/app/release/download" download>下载 DMG</a>
+    </div>
+  </div>
+
+  <!-- 每周精选 -->
+  <div class="weekly" id="weekly" aria-label="每周精选">
+    <div class="weekly-head">
+      <h2><span class="weekly-star">★</span>每周精选</h2>
+      <span class="weekly-note" id="weeklyNote">按周自动轮换的精选主题</span>
+    </div>
+    <div class="weekly-grid" id="weeklyGrid"></div>
+  </div>
+
+  <!-- 功能 -->
+  <div class="sec-head">
+    <div><span class="kicker">Features</span><h2>功能</h2></div>
+    <p class="desc">图标、背景、字体与 EFI 配置包的可视化编辑</p>
+  </div>
+  <div class="features">
+    <div class="feature"><div class="fn">01 / ICONS</div>
+      <h4>启动项图标</h4><p>编辑每个启动项的图标，实时预览，导出 ICNS。</p></div>
+    <div class="feature"><div class="fn">02 / THEME</div>
+      <h4>背景与字体</h4><p>替换 OpenCanopy 背景图与字体，按分辨率预览。</p></div>
+    <div class="feature"><div class="fn">03 / EFI</div>
+      <h4>EFI 配置包</h4><p>按分区生成、自动脱敏的 EFI 配置包。</p></div>
+    <div class="feature"><div class="fn">04 / STORE</div>
+      <h4>主题商店</h4><p>浏览、下载与上传主题，直接应用到当前配置。</p></div>
+  </div>
+
   <div class="profile-view" id="profileView" style="display:none">
     <div class="profile-back">
       <button type="button" onclick="closeProfile()">← 返回主题商店</button>
@@ -440,18 +807,25 @@
 
   <div class="cols" id="mainCols">
     <section>
-      <div class="toolbar">
-        <input id="search" class="search" type="search" placeholder="搜索主题、作者或标签…" autocomplete="off">
-        <span class="result-info" id="resultInfo"></span>
+      <div class="sticky-head">
+        <div class="toolbar">
+          <input id="search" class="search" type="search" placeholder="搜索主题、作者或标签…" autocomplete="off">
+          <span class="result-info" id="resultInfo"></span>
+        </div>
+        <div class="cats" id="cats"></div>
       </div>
-      <div class="cats" id="cats"></div>
       <h2><span id="sectionTitle">全部主题</span> <span class="count" id="count">0</span></h2>
       <div class="grid" id="grid"></div>
       <div class="empty" id="empty" style="display:none">商店还没有主题，右侧上传第一个吧。</div>
     </section>
 
-    <aside>
+    <aside id="uploadAside" class="collapsed">
+      <button type="button" class="panel-toggle" id="panelToggle" onclick="toggleUploadPanel()">
+        <span class="pt-left"><span class="pt-ico">⇧</span>上传主题 / 资源</span>
+        <span class="pt-arrow">▼ 展开</span>
+      </button>
       <div class="panel">
+        <button type="button" class="panel-back" onclick="toggleUploadPanel()">← 收起上传面板</button>
         <h2>上传主题 / 资源</h2>
         <div class="pill">选择类型后，所有用户都能按分类浏览与下载</div>
         <div class="notice">上传即表示你有权分享该主题，且内容不含侵权、违法违规信息。本站为爱好者非经营性分享站，不对用户上传内容负责，管理员有权移除不当主题。</div>
@@ -751,9 +1125,30 @@ function setAv(el,url,name){
     el.appendChild(img);
   }
 }
+const CAT_ICON={theme:'◉',icons:'▣',background:'▤',fonts:'Aa',efi:'⚙'};
+function thumbPlaceholder(cat){
+  const ic=CAT_ICON[cat||'theme']||'◉';
+  const label=({theme:'完整主题',icons:'图标区',background:'背景区',fonts:'字体区',efi:'EFI 配置包'})[cat||'theme']||'主题';
+  return `<span class="ph-icon" title="${esc(label)}">${esc(ic)}</span>`;
+}
+function thumbErr(img){
+  // 先回退全尺寸原图一次，仍失败才显示分类图标占位
+  const fb=img.getAttribute('data-fallback');
+  if(fb && !img.dataset.tried){ img.dataset.tried='1'; img.src=fb; return; }
+  if(img.parentNode){
+    const cat=img.getAttribute('data-cat')||'theme';
+    img.parentNode.innerHTML=thumbPlaceholder(cat);
+  }
+}
 function thumb(t){
-  return t.thumbnail ? `<img src="${esc(t.thumbnail)}" alt="" loading="lazy"
-      onerror="this.parentNode.textContent='无预览图'">` : '无预览图';
+  const small=t.thumbnail||'';
+  const full=(Array.isArray(t.previews)&&t.previews.length)?t.previews[0]:'';
+  const primary=small||full;
+  const cat=t.category||'theme';
+  if(!primary) return thumbPlaceholder(cat);
+  const fb=(full&&full!==primary)?full:'';
+  return `<img src="${esc(primary)}" alt="" loading="lazy" data-cat="${esc(cat)}" data-fallback="${esc(fb)}"
+      onerror="thumbErr(this)">`;
 }
 const CATEGORY_FALLBACK = [
   {id:'theme',label:'完整主题',count:0},
@@ -1078,6 +1473,7 @@ async function load(){
     const list=await r.json();
     if(!Array.isArray(list)) throw new Error('返回数据格式异常');
     allThemes=list;
+    if(activeCat==='all'){ renderWeekly(list); renderHero(list); renderStats(list); }
     document.getElementById('count').textContent=list.length;
     empty.style.display=list.length?'none':'block';
     if(!list.length) empty.textContent=activeCat==='all'
@@ -1092,6 +1488,187 @@ async function load(){
     empty.textContent='无法连接商店服务：'+e.message;
   }
 }
+
+// ---- 每周精选（按 ISO 周数轮换，同周内稳定）----
+function isoWeekId(d){
+  const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  const day=t.getUTCDay()||7;
+  t.setUTCDate(t.getUTCDate()+4-day);
+  const yearStart=Date.UTC(t.getUTCFullYear(),0,1);
+  const week=1+Math.round((t.getTime()-yearStart)/604800000);
+  return {year:t.getUTCFullYear(),week:week};
+}
+function weeklyPickList(list){
+  const pool=(list||[]).filter(t=>heroImage(t))
+    .sort((a,b)=>(Number(b.downloads)||0)-(Number(a.downloads)||0)
+      || (Number(b.commentCount)||0)-(Number(a.commentCount)||0)
+      || String(a.id).localeCompare(String(b.id)));
+  if(!pool.length) return {items:[],week:isoWeekId(new Date())};
+  const week=isoWeekId(new Date());
+  const seed=week.year*100+week.week;
+  const rotated=pool.slice(seed%pool.length).concat(pool.slice(0,seed%pool.length));
+  return {items:rotated.slice(0,3),week:week};
+}
+function renderWeekly(list){
+  const grid=document.getElementById('weeklyGrid');
+  const note=document.getElementById('weeklyNote');
+  const box=document.getElementById('weekly');
+  if(!grid||!note||!box) return;
+  const {items,week}=weeklyPickList(list);
+  note.innerHTML=items.length
+    ? `<b>${week.year} 年第 ${week.week} 周</b> · 每周一自动轮换，本周精选 ${items.length} 款`
+    : '暂无可展示的精选主题';
+  if(!items.length){ box.style.display='none'; return; }
+  box.style.display='';
+  grid.innerHTML=items.map(t=>`
+    <div class="weekly-card" data-id="${esc(t.id)}" title="查看主题详情">
+      <div class="weekly-thumb">
+        ${heroImage(t)?`<img src="${esc(heroImage(t))}" alt="${esc(t.name||'精选主题')}" loading="lazy">`:''}
+        <span class="weekly-tag">★ 每周精选</span>
+      </div>
+      <div class="weekly-body">
+        <div class="weekly-name">${esc(t.name||'精选主题')}</div>
+        <div class="weekly-meta">
+          <span class="cat-badge">${esc(t.categoryLabel||'完整主题')}</span>
+          <span>${esc(t.author||'匿名')}</span>
+          <span>${Number(t.downloads)||0} 次下载</span>
+        </div>
+        <div class="weekly-desc">${esc(t.description||'暂无简介')}</div>
+      </div>
+    </div>`).join('');
+  grid.querySelectorAll('.weekly-card').forEach(el=>{
+    el.addEventListener('click',()=>{ const id=el.dataset.id; if(id) openDetailById(id); });
+  });
+}
+
+// ---- 官网升级：数据统计 ----
+function renderStats(list){
+  const ids=['statThemes','statDownloads','statAuthors','statCats'];
+  if(!document.getElementById(ids[0])) return;
+  const authors=new Set((list||[]).map(t=>t.authorKey||t.author||t.authorLogin||'匿名').filter(Boolean));
+  const cats=new Set((list||[]).map(t=>t.category||'theme'));
+  const dl=(list||[]).reduce((s,t)=>s+(Number(t.downloads)||0),0);
+  const fmt=n=>n>=10000?(n/10000).toFixed(1)+'w':(n>=1000?(n/1000).toFixed(1)+'k':String(n));
+  const vals=[String(list.length),fmt(dl),String(authors.size),String(cats.size)];
+  ids.forEach((id,i)=>{ const el=document.getElementById(id); if(el) el.textContent=vals[i]; });
+}
+
+// ---- 官网升级：App 版本与下载 ----
+async function loadAppRelease(){
+  const el=document.getElementById('appVersion');
+  const btn=document.getElementById('appDownload');
+  if(!el||!btn) return;
+  try{
+    const r=await fetch('/api/app/update');
+    const d=await r.json().catch(()=>({}));
+    if(d.hasUpdate && d.version){
+      const mb=d.size?(d.size/1048576).toFixed(1)+' MB':'';
+      el.textContent='v'+d.version+(mb?' · '+mb:'');
+      btn.href=d.url||'/api/app/release/download';
+    }else{
+      el.textContent='暂未发布';
+      btn.style.display='none';
+    }
+  }catch(e){ el.textContent='版本未知'; }
+}
+
+// ---- 官网升级：上传面板展开/收起 ----
+function toggleUploadPanel(){
+  const aside=document.getElementById('uploadAside');
+  const t=document.getElementById('panelToggle');
+  if(!aside) return;
+  const collapsed=aside.classList.toggle('collapsed');
+  aside.classList.toggle('expanded',!collapsed);
+  if(t) t.classList.toggle('open',!collapsed);
+}
+
+// ---- 首页轮播图 ----
+let heroSlides = [], heroIndex = 0, heroTimer = null;
+
+function heroImage(t){
+  return t.thumbnail || ((Array.isArray(t.previews) && t.previews.length) ? t.previews[0] : '');
+}
+function heroPickList(list){
+  const withImage = (list || []).filter(t => heroImage(t));
+  return withImage
+    .sort((a,b) => (Number(b.downloads) || 0) - (Number(a.downloads) || 0))
+    .slice(0, 5);
+}
+function renderHero(list){
+  const track = document.getElementById('heroTrack');
+  const dots = document.getElementById('heroDots');
+  if(!track || !dots) return;
+  heroSlides = heroPickList(list);
+  clearInterval(heroTimer); heroTimer = null; heroIndex = 0;
+  if(!heroSlides.length){
+    track.innerHTML = `<div class="hero-slide">
+      <div class="hero-shade"></div>
+      <div class="hero-copy">
+        <div class="hero-badge">✦ OC Theme Studio</div>
+        <div class="hero-title">可视化编辑你的 OpenCore 主题</div>
+        <div class="hero-desc">图标、背景、字体与 EFI 配置包的可视化编辑。在 App 里直接浏览、下载并应用本站主题。</div>
+        <div class="hero-cta">开始浏览主题 →</div>
+      </div>
+    </div>`;
+    dots.innerHTML = '';
+    return;
+  }
+  track.innerHTML = heroSlides.map((t, i) => {
+    const img = heroImage(t);
+    return `<div class="hero-slide" data-id="${esc(t.id)}" data-index="${i}">
+      ${img ? `<img src="${esc(img)}" alt="${esc(t.name || '主题预览')}" loading="${i === 0 ? 'eager' : 'lazy'}" onerror="this.style.display='none'">` : ''}
+      <div class="hero-shade"></div>
+      <div class="hero-copy">
+        <div class="hero-badge">${esc(t.categoryLabel || '完整主题')}${t.author ? ' · ' + esc(t.author) : ''}</div>
+        <div class="hero-title">${esc(t.name || '精选主题')}</div>
+        <div class="hero-desc">${esc(t.description || '查看主题详情、预览图与下载。')}</div>
+        <div class="hero-cta">查看主题 →</div>
+      </div>
+    </div>`;
+  }).join('');
+  dots.innerHTML = heroSlides.map((_, i) =>
+    `<button type="button" class="hero-dot${i === 0 ? ' on' : ''}" data-index="${i}" aria-label="第 ${i + 1} 张"></button>`
+  ).join('');
+  track.querySelectorAll('.hero-slide').forEach(el => {
+    el.addEventListener('click', () => {
+      const id = el.dataset.id;
+      if(id) openDetailById(id);
+    });
+  });
+  dots.querySelectorAll('.hero-dot').forEach(btn => {
+    btn.addEventListener('click', () => heroGo(Number(btn.dataset.index) || 0));
+  });
+  showHero(0);
+  heroStart();
+}
+function showHero(i){
+  const track = document.getElementById('heroTrack');
+  const dots = document.getElementById('heroDots');
+  if(!track || !heroSlides.length) return;
+  heroIndex = (i + heroSlides.length) % heroSlides.length;
+  track.style.transform = `translateX(-${heroIndex * 100}%)`;
+  if(dots) dots.querySelectorAll('.hero-dot').forEach((d, n) => d.classList.toggle('on', n === heroIndex));
+}
+function heroGo(i){ showHero(i); heroStart(); }
+function heroStart(){
+  clearInterval(heroTimer);
+  if(heroSlides.length < 2) return;
+  heroTimer = setInterval(() => showHero(heroIndex + 1), 4500);
+}
+function heroStop(){ clearInterval(heroTimer); heroTimer = null; }
+
+const heroRoot = document.getElementById('hero');
+if(heroRoot){
+  heroRoot.addEventListener('mouseenter', heroStop);
+  heroRoot.addEventListener('mouseleave', heroStart);
+  document.getElementById('heroPrev').addEventListener('click', e => {
+    e.stopPropagation(); heroGo(heroIndex - 1);
+  });
+  document.getElementById('heroNext').addEventListener('click', e => {
+    e.stopPropagation(); heroGo(heroIndex + 1);
+  });
+}
+
 const MAX_UPLOAD_MB = 200;  // 与服务端 nginx client_max_body_size / STORE_MAX_MB 保持一致
 document.getElementById('form').addEventListener('submit', async e=>{
   e.preventDefault();
@@ -1188,7 +1765,8 @@ function thumbPage(d){
 function detailGo(i){ detailIdx=i; detailRender(); }
 function showDetail(t){
   detailTheme=t;
-  detailImgs = (t.previews && t.previews.length) ? t.previews.slice()
+  detailImgs = (t.previewsThumb && t.previewsThumb.length) ? t.previewsThumb.slice()
+             : (t.previews && t.previews.length) ? t.previews.slice()
              : (t.thumbnail ? [t.thumbnail] : []);
   detailIdx = 0;
   document.getElementById('detailCat').textContent=t.categoryLabel||'完整主题';
@@ -1279,7 +1857,7 @@ function renderRelated(t){
   if(!same.length){ sec.style.display='none'; box.innerHTML=''; return; }
   sec.style.display='';
   box.innerHTML=same.map(function(x){
-    const img=x.thumbnail?('<img src="'+esc(x.thumbnail)+'" alt="">'):'<img alt="">';
+    const img=x.thumbnail?('<img src="'+esc(x.thumbnail)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">'):'<img alt="">';
     return '<button type="button" class="rel-card" onclick="openDetailById(\''+esc(x.id)+'\')">'+img
       +'<span>'+esc(x.name)+'</span></button>';
   }).join('');
@@ -1295,7 +1873,8 @@ async function openDetailById(id){
 function applyCoverResult(d,okText){
   if(detailTheme&&d.id===detailTheme.id){
     detailTheme=d;
-    detailImgs=(d.previews&&d.previews.length)?d.previews.slice():(d.thumbnail?[d.thumbnail]:[]);
+    detailImgs=(d.previewsThumb&&d.previewsThumb.length)?d.previewsThumb.slice()
+              :(d.previews&&d.previews.length)?d.previews.slice():(d.thumbnail?[d.thumbnail]:[]);
     detailIdx=Math.max(0,Math.min(detailIdx,detailImgs.length-1));
     detailRender();
     if(d.versions) renderVersions(d);
@@ -1334,7 +1913,8 @@ function addPreview(inp){
 }
 async function delCurrentPreview(){
   if(!detailTheme||!detailImgs.length) return;
-  const src=detailImgs[detailIdx];
+  // 删除要按 previews 原图文件名回溯；detailImgs 展示的是缩略图 URL，后缀可能不同
+  const src=(detailTheme.previews&&detailTheme.previews[detailIdx])||detailImgs[detailIdx];
   const fname=decodeURIComponent(src.split('/').pop().split('?')[0]);
   if(!confirm('删除当前这张预览图「'+fname+'」？')) return;
   try{
@@ -1414,7 +1994,14 @@ function openAuth(){
   setUserUI();
   if(!userName) setTimeout(()=>document.getElementById('authUser').focus(),50);
 }
-function closeAuth(){ document.getElementById('authMask').classList.remove('show'); }
+let pendingMeTab=false;  // 未登录点「我的」时记住意图，登录后自动进入
+function closeAuth(){
+  document.getElementById('authMask').classList.remove('show');
+  // 未登录点「我的」后取消登录：清掉意图，保持原页面
+  if(pendingMeTab && !userName){
+    pendingMeTab=false;
+  }
+}
 async function checkUserSession(){
   if(!userToken){ clearUserSession(); return; }
   try{
@@ -1464,6 +2051,14 @@ document.getElementById('authForm').addEventListener('submit', async e=>{
     setUserUI(); closeAuth();
     showToast(authMode==='login'?('欢迎回来，'+userName):('注册成功，'+userName),'ok');
     checkUserSession();   // 拿 isAdmin 标志并刷新卡片
+    // 从「我的」tab 触发的登录：登录后切到 me 页并进入个人主页
+    if(pendingMeTab){
+      pendingMeTab=false;
+      document.body.setAttribute('data-page','me');
+      document.querySelectorAll('#mobileTabbar button').forEach(b=>
+        b.classList.toggle('on', b.dataset.tab==='me'));
+      if(typeof openProfile==='function') openProfile(userLogin || userName);
+    }
     if(document.getElementById('detailMask').classList.contains('show')&&detailCurrentId) loadComments(detailCurrentId);
   }catch(err){ msg.className='msg err'; msg.textContent=err.message; }
   finally{ btn.disabled=false; }
@@ -1474,13 +2069,28 @@ let profileData = null;
 let profileTab = 'themes';
 
 function showProfileView(){
+  const hero=document.getElementById('hero');
+  if(hero) hero.style.display='none';
+  const weekly=document.getElementById('weekly');
+  if(weekly) weekly.style.display='none';
   document.getElementById('mainCols').style.display='none';
   document.getElementById('profileView').style.display='';
   window.scrollTo(0,0);
 }
 function closeProfileView(){
+  const hero=document.getElementById('hero');
+  if(hero) hero.style.display='';
+  const weekly=document.getElementById('weekly');
+  if(weekly) weekly.style.display=
+    document.getElementById('weeklyGrid')?.children.length ? '' : 'none';
   document.getElementById('profileView').style.display='none';
   document.getElementById('mainCols').style.display='';
+  // 从「我的」页返回时，同步底部 tab 回首页
+  if(document.body.getAttribute('data-page')==='me'){
+    document.body.setAttribute('data-page','home');
+    document.querySelectorAll('#mobileTabbar button').forEach(b=>
+      b.classList.toggle('on', b.dataset.tab==='home'));
+  }
 }
 function closeProfile(){
   history.replaceState(null,'',location.pathname+location.search);
@@ -1564,7 +2174,7 @@ function renderProfile(){
     list.innerHTML=d.comments.map(c=>{
       const t=c.theme||{};
       const img=t.thumbnail
-        ? `<img class="pc-thumb" src="${esc(t.thumbnail)}" alt="" loading="lazy">`
+        ? `<img class="pc-thumb" src="${esc(t.thumbnail)}" alt="" loading="lazy" onerror="this.style.display='none'">`
         : '';
       return `<div class="profile-comment">${img}
         <div class="pc-body"><div class="pc-head">
@@ -1755,7 +2365,698 @@ setUserUI();
 initAdmin();
 checkUserSession();
 loadCategories().then(load);
+loadAppRelease();
 renderProfileFromHash();
 </script>
+
+<!-- 移动端底部导航 -->
+<nav class="mobile-tabbar" id="mobileTabbar" aria-label="底部导航">
+  <button type="button" class="on" data-tab="home" onclick="mobileTab('home')"><span class="ti">⌂</span>首页</button>
+  <button type="button" data-tab="cat" onclick="mobileTab('cat')"><span class="ti">▦</span>分类</button>
+  <button type="button" data-tab="up" onclick="mobileTab('up')"><span class="ti">⇧</span>上传</button>
+  <button type="button" data-tab="me" onclick="mobileTab('me')"><span class="ti">◎</span>我的</button>
+</nav>
+<script>
+function collapseUploadIfOpen(){
+  const aside=document.getElementById('uploadAside');
+  if(aside && !aside.classList.contains('collapsed') && typeof toggleUploadPanel==='function') toggleUploadPanel();
+}
+function mobileTab(tab){
+  // 「我的」未登录时先弹登录框，不切页，避免空白
+  if(tab==='me' && !userName){
+    pendingMeTab=true;
+    document.querySelectorAll('#mobileTabbar button').forEach(b=>
+      b.classList.toggle('on', b.dataset.tab==='me'));
+    if(typeof openAuth==='function') openAuth();
+    window.scrollTo({top:0,behavior:'smooth'});
+    return;
+  }
+  document.querySelectorAll('#mobileTabbar button').forEach(b=>
+    b.classList.toggle('on', b.dataset.tab===tab));
+  document.body.setAttribute('data-page',tab);
+
+  if(tab==='home'){
+    closeProfileView();
+    collapseUploadIfOpen();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  else if(tab==='cat'){
+    closeProfileView();
+    collapseUploadIfOpen();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  else if(tab==='up'){
+    closeProfileView();
+    const aside=document.getElementById('uploadAside');
+    if(aside){
+      if(aside.classList.contains('collapsed')) toggleUploadPanel();
+    }
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  else if(tab==='me'){
+    if(typeof onUserButton==='function') onUserButton();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+}
+// 用户点关闭个人主页返回时，同步回首页 tab
+window.addEventListener('hashchange',function(){
+  if(!location.hash.startsWith('#/u/') && document.body.getAttribute('data-page')==='me'){
+    document.body.setAttribute('data-page','home');
+    document.querySelectorAll('#mobileTabbar button').forEach(b=>
+      b.classList.toggle('on', b.dataset.tab==='home'));
+  }
+});
+</script>
+<script>
+/* ============================================================
+   多语言（简体中文 / English / 日本語 / 한국어）
+   中文原文即 key：缺失时回落中文，新增文案无需注册。
+   文本节点与 placeholder / title / aria-label / alt 都会被替换，
+   所以 JS 动态渲染出来的内容也会自动翻译（MutationObserver 兜底）。
+   ============================================================ */
+(function () {
+  var DICT = {
+    en: {
+      "· 每周一自动轮换，本周精选 {n} 款": "· rotates every Monday — {n} picks this week",
+      "第 {n} 张": "Slide {n}",
+      "OC Theme Studio · 主题商店": "OC Theme Studio · Theme Store",
+      "按完整主题 / 图标区 / 背景区 / 字体区 / EFI 配置包浏览、下载并上传 OpenCore 资源 — 任何平台都能通过浏览器参与":
+        "Browse, download and upload OpenCore resources by full theme / icons / backgrounds / fonts / EFI profiles — from any platform, right in the browser",
+      "登录 / 注册": "Sign in / Sign up",
+      "管理员登录": "Admin sign-in",
+      "App 服务器地址": "App server address",
+      "复制地址": "Copy address",
+      "可视化编辑你的 OpenCore 主题": "Edit your OpenCore theme visually",
+      "图标、背景、字体与 EFI 配置包的可视化编辑。在 App 里直接浏览、下载并应用本站主题。":
+        "Visually edit icons, backgrounds, fonts and EFI profiles. Browse, download and apply themes from this site right inside the app.",
+      "开始浏览主题 →": "Browse themes →",
+      "上一张": "Previous",
+      "下一张": "Next",
+      "精选主题轮播": "Featured themes",
+      "每周精选": "Weekly picks",
+      "按周自动轮换的精选主题": "Curated themes that rotate every week",
+      "功能": "Features",
+      "图标、背景、字体与 EFI 配置包的可视化编辑": "Visual editing for icons, backgrounds, fonts and EFI profiles",
+      "启动项图标": "Boot entry icons",
+      "编辑每个启动项的图标，实时预览，导出 ICNS。": "Edit the icon of every boot entry, preview live and export ICNS.",
+      "背景与字体": "Backgrounds & fonts",
+      "替换 OpenCanopy 背景图与字体，按分辨率预览。": "Swap the OpenCanopy background and font, previewed per resolution.",
+      "EFI 配置包": "EFI profiles",
+      "按分区生成、自动脱敏的 EFI 配置包。": "Generate sanitised EFI profiles straight from a partition.",
+      "主题商店": "Theme store",
+      "浏览、下载与上传主题，直接应用到当前配置。": "Browse, download and upload themes, then apply them to your current setup.",
+      "OC Theme Studio 桌面版": "OC Theme Studio for macOS",
+      "macOS 原生应用，可直接应用商店里的主题": "A native macOS app that applies store themes directly",
+      "图形化编辑 OpenCore 启动项图标、背景与字体，生成 EFI 配置包。也可在本机直接浏览、下载并应用本站主题。":
+        "Edit OpenCore boot entry icons, backgrounds and fonts graphically and generate EFI profiles. You can also browse, download and apply themes from this site without leaving the app.",
+      "版本查询中…": "Checking version…",
+      "下载 DMG": "Download DMG",
+      "主题": "Themes",
+      "创作者": "Creators",
+      "全部主题": "All themes",
+      "搜索主题、作者或标签…": "Search themes, authors or tags…",
+      "商店还没有主题，右侧上传第一个吧。": "The store has no themes yet — upload the first one on the right.",
+      "分类": "Categories",
+      "评论": "Comments",
+      "下载": "Downloads",
+      "大小": "Size",
+      "版本": "Version",
+      "关闭": "Close",
+      "取消": "Cancel",
+      "登录": "Sign in",
+      "退出登录": "Sign out",
+      "编辑资料": "Edit profile",
+      "上传主题": "Upload theme",
+      "用户名": "Username",
+      "密码": "Password",
+      "删除主题？": "Delete this theme?",
+      "确定要删除": "Delete",
+      "吗？": "?",
+      "主题包、预览图与下载记录都会被永久移除，此操作不可撤销。":
+        "The theme package, preview images and download records will be permanently removed. This cannot be undone.",
+      "确认删除": "Confirm delete",
+      "暂无预览图": "No preview yet",
+      "完整主题": "Full theme",
+      "封面管理": "Cover management",
+      "上传自定义封面": "Upload a custom cover",
+      "自动生成封面": "Auto-generate cover",
+      "追加预览图": "Add preview images",
+      "删除当前图": "Delete current image",
+      "主题简介": "About this theme",
+      "展开全文": "Show more",
+      "标签": "Tags",
+      "版本历史": "Version history",
+      "上传新版本": "Upload new version",
+      "同分类推荐": "More in this category",
+      "下载主题": "Download theme",
+      "个人主页": "Profile",
+      "我的主页": "My profile",
+      "发表评论": "Post a comment",
+      "主题下载": "Theme downloads",
+      "还没有上传主题。": "No themes uploaded yet.",
+      "还没有发表评论。": "No comments yet.",
+      "← 返回主题商店": "← Back to the store",
+      "上传主题 / 资源": "Upload theme / resource",
+      "▼ 展开": "▼ Expand",
+      "← 收起上传面板": "← Collapse upload panel",
+      "选择类型后，所有用户都能按分类浏览与下载": "Pick a type and everyone can browse and download it by category",
+      "上传即表示你有权分享该主题，且内容不含侵权、违法违规信息。本站为爱好者非经营性分享站，不对用户上传内容负责，管理员有权移除不当主题。":
+        "Uploading means you have the right to share this theme and that it contains no infringing or unlawful content. This is a non-commercial community site; it is not responsible for user uploads and admins may remove inappropriate themes.",
+      "主题名称 *": "Theme name *",
+      "资源类型": "Resource type",
+      "完整主题 · 背景 + 启动项图标": "Full theme · background + boot entry icons",
+      "图标区 · 只分享启动项图标": "Icons · boot entry icons only",
+      "背景区 · 只分享背景图": "Backgrounds · background images only",
+      "字体区 · 只分享字体文件": "Fonts · font files only",
+      "EFI 配置包 · 按分区生成并脱敏": "EFI profile · generated per partition, sanitised",
+      "作者": "Author",
+      "标签（逗号分隔）": "Tags (comma separated)",
+      "简介": "Description",
+      "资源压缩包 * (.zip)": "Package * (.zip)",
+      "完整主题或单类资源包，均为 .zip": "A full theme or a single resource type, always a .zip",
+      "预览图（可选，可多选）": "Preview images (optional, multi-select)",
+      "PNG / JPG，第一张作为封面": "PNG / JPG — the first one becomes the cover",
+      "上传口令（服务器启用时填写，可留空）": "Upload token (only if the server requires one)",
+      "发布到商店": "Publish to store",
+      "例如：Acidanthera GoldenGate": "e.g. Acidanthera GoldenGate",
+      "匿名": "Anonymous",
+      "简约, 深色, macOS": "minimal, dark, macOS",
+      "主题特点、适用分辨率、说明…": "Highlights, supported resolution, notes…",
+      "留空即可": "Leave blank",
+      "在 macOS 版": "In the macOS app",
+      "的「主题商店」窗口地址栏填入上方地址，即可按分类浏览、下载并一键应用主题。":
+        "'s Theme Store window, paste the address above into the server field to browse, download and apply themes in one click.",
+      "后端为纯文件存储、无数据库；部分免费托管重启会清空上传内容，生产环境请挂载持久磁盘。":
+        "The backend is plain file storage with no database. Some free hosts wipe uploads on restart, so mount persistent storage in production.",
+      "登录后可删除商店里不当的主题资源。账号密码由站点管理员在服务器配置，不会出现在网页中。":
+        "Once signed in you can remove inappropriate themes. Credentials are configured on the server and never appear in the page.",
+      "账号": "Account",
+      "当前已登录管理员，主题卡片上会显示「删除」按钮。": "Signed in as admin — theme cards now show a Delete button.",
+      "发布 App 新版本": "Publish a new app version",
+      "当前线上版本：加载中…": "Current live version: loading…",
+      "版本号": "Version",
+      "更新说明": "Release notes",
+      "发布包（.dmg）": "Package (.dmg)",
+      "发布新版本": "Publish new version",
+      "管理员授权": "Grant admin rights",
+      "把已注册的普通用户提升为管理员，对方登录后即可删除主题与任意评论。仅超级管理员（服务器配置的账号）可操作。":
+        "Promote a registered user to admin; once signed in they can delete themes and any comment. Only the super admin (the server-configured account) can do this.",
+      "授予管理员": "Grant admin",
+      "例如 2.5.0": "e.g. 2.5.0",
+      "本次更新内容，会显示在 App 的更新提示框里": "What changed — shown in the app's update prompt",
+      "对方注册时用的用户名": "The username they registered with",
+      "管理员密码": "Admin password",
+      "注册后即可参与评论。用户名 2-20 位中文 / 字母 / 数字 / 下划线，密码 6 位以上；昵称用于评论区展示，可留空。":
+        "Sign up to join the discussion. Username: 2-20 Chinese characters, letters, digits or underscores. Password: at least 6 characters. The nickname is shown in comments and may be left blank.",
+      "注册": "Sign up",
+      "昵称（展示用，可留空）": "Nickname (display only, optional)",
+      "确认密码": "Confirm password",
+      "当前登录：": "Signed in as: ",
+      "编辑个人资料": "Edit profile",
+      "头像、昵称和个人简介会展示在你的主页、主题作者行与评论区。用户名也是登录账号，修改后请用新用户名登录。":
+        "Your avatar, nickname and bio appear on your profile, in theme author rows and in comments. The username is also your sign-in name, so use the new one after changing it.",
+      "上传头像": "Upload avatar",
+      "移除头像": "Remove avatar",
+      "用户名（登录账号）": "Username (sign-in account)",
+      "昵称（展示名）": "Nickname (display name)",
+      "个人简介": "Bio",
+      "修改密码（可选）": "Change password (optional)",
+      "保存资料": "Save profile",
+      "你的用户名": "Your username",
+      "评论区展示的名字，留空则用用户名": "Shown in comments; defaults to your username",
+      "再输一次密码": "Repeat the password",
+      "留空则使用用户名": "Defaults to your username",
+      "介绍一下自己…": "Tell people about yourself…",
+      "原密码": "Current password",
+      "新密码（6-64 位）": "New password (6-64 characters)",
+      "主题详情": "Theme details",
+      "查看主页": "View profile",
+      "版本号，如 1.1": "Version, e.g. 1.1",
+      "更新说明（可选）": "Release notes (optional)",
+      "首页": "Home",
+      "上传": "Upload",
+      "我的": "Me",
+      "底部导航": "Bottom navigation",
+      "删除": "Delete",
+      "上传中…": "Uploading…",
+      "加载中…": "Loading…",
+      "暂无评论，来说两句吧。": "No comments yet — be the first.",
+      "发布": "Post",
+      "保存": "Save",
+      "已完成": "Done",
+      "失败": "Failed",
+      "成功": "Done"
+    },
+
+    ja: {
+      "· 每周一自动轮换，本周精选 {n} 款": "· 毎週月曜日に自動で入れ替わり、今週のピックアップは {n} 件",
+      "第 {n} 张": "スライド {n}",
+      "OC Theme Studio · 主题商店": "OC Theme Studio · テーマストア",
+      "按完整主题 / 图标区 / 背景区 / 字体区 / EFI 配置包浏览、下载并上传 OpenCore 资源 — 任何平台都能通过浏览器参与":
+        "フルテーマ / アイコン / 背景 / フォント / EFI 設定パッケージ別に OpenCore リソースを閲覧・ダウンロード・アップロード。どのプラットフォームからもブラウザで参加できます",
+      "登录 / 注册": "ログイン / 登録",
+      "管理员登录": "管理者ログイン",
+      "App 服务器地址": "アプリのサーバーアドレス",
+      "复制地址": "アドレスをコピー",
+      "可视化编辑你的 OpenCore 主题": "OpenCore テーマをビジュアル編集",
+      "图标、背景、字体与 EFI 配置包的可视化编辑。在 App 里直接浏览、下载并应用本站主题。":
+        "アイコン・背景・フォント・EFI 設定パッケージをビジュアルに編集。アプリから本サイトのテーマを直接閲覧・ダウンロード・適用できます。",
+      "开始浏览主题 →": "テーマを見る →",
+      "上一张": "前へ",
+      "下一张": "次へ",
+      "精选主题轮播": "おすすめテーマ",
+      "每周精选": "今週のピックアップ",
+      "按周自动轮换的精选主题": "毎週入れ替わる厳選テーマ",
+      "功能": "機能",
+      "图标、背景、字体与 EFI 配置包的可视化编辑": "アイコン・背景・フォント・EFI 設定パッケージのビジュアル編集",
+      "启动项图标": "起動項目アイコン",
+      "编辑每个启动项的图标，实时预览，导出 ICNS。": "起動項目ごとにアイコンを編集し、リアルタイムでプレビューして ICNS に書き出します。",
+      "背景与字体": "背景とフォント",
+      "替换 OpenCanopy 背景图与字体，按分辨率预览。": "OpenCanopy の背景画像とフォントを差し替え、解像度ごとにプレビューします。",
+      "EFI 配置包": "EFI 設定パッケージ",
+      "按分区生成、自动脱敏的 EFI 配置包。": "パーティションから生成し、個人情報を自動除去した EFI 設定パッケージ。",
+      "主题商店": "テーマストア",
+      "浏览、下载与上传主题，直接应用到当前配置。": "テーマを閲覧・ダウンロード・アップロードし、現在の構成にそのまま適用できます。",
+      "OC Theme Studio 桌面版": "OC Theme Studio デスクトップ版",
+      "macOS 原生应用，可直接应用商店里的主题": "ストアのテーマをそのまま適用できる macOS ネイティブアプリ",
+      "图形化编辑 OpenCore 启动项图标、背景与字体，生成 EFI 配置包。也可在本机直接浏览、下载并应用本站主题。":
+        "OpenCore の起動項目アイコン・背景・フォントをグラフィカルに編集し、EFI 設定パッケージを生成します。アプリを離れずに本サイトのテーマを閲覧・ダウンロード・適用できます。",
+      "版本查询中…": "バージョンを確認中…",
+      "下载 DMG": "DMG をダウンロード",
+      "主题": "テーマ",
+      "创作者": "クリエイター",
+      "全部主题": "すべてのテーマ",
+      "搜索主题、作者或标签…": "テーマ・作者・タグを検索…",
+      "商店还没有主题，右侧上传第一个吧。": "まだテーマがありません。右側から最初の 1 件をアップロードしてください。",
+      "分类": "カテゴリ",
+      "评论": "コメント",
+      "下载": "ダウンロード",
+      "大小": "サイズ",
+      "版本": "バージョン",
+      "关闭": "閉じる",
+      "取消": "キャンセル",
+      "登录": "ログイン",
+      "退出登录": "ログアウト",
+      "编辑资料": "プロフィール編集",
+      "上传主题": "テーマをアップロード",
+      "用户名": "ユーザー名",
+      "密码": "パスワード",
+      "删除主题？": "このテーマを削除しますか？",
+      "确定要删除": "削除します：",
+      "吗？": "",
+      "主题包、预览图与下载记录都会被永久移除，此操作不可撤销。":
+        "テーマパッケージ・プレビュー画像・ダウンロード記録が完全に削除されます。この操作は取り消せません。",
+      "确认删除": "削除する",
+      "暂无预览图": "プレビュー画像はありません",
+      "完整主题": "フルテーマ",
+      "封面管理": "カバー管理",
+      "上传自定义封面": "カバーをアップロード",
+      "自动生成封面": "カバーを自動生成",
+      "追加预览图": "プレビュー画像を追加",
+      "删除当前图": "現在の画像を削除",
+      "主题简介": "テーマ概要",
+      "展开全文": "全文を表示",
+      "标签": "タグ",
+      "版本历史": "バージョン履歴",
+      "上传新版本": "新バージョンをアップロード",
+      "同分类推荐": "同じカテゴリのおすすめ",
+      "下载主题": "テーマをダウンロード",
+      "个人主页": "プロフィール",
+      "我的主页": "マイページ",
+      "发表评论": "コメントする",
+      "主题下载": "テーマのダウンロード",
+      "还没有上传主题。": "まだテーマをアップロードしていません。",
+      "还没有发表评论。": "まだコメントしていません。",
+      "← 返回主题商店": "← ストアに戻る",
+      "上传主题 / 资源": "テーマ / リソースをアップロード",
+      "▼ 展开": "▼ 展開",
+      "← 收起上传面板": "← アップロード画面を閉じる",
+      "选择类型后，所有用户都能按分类浏览与下载": "種類を選ぶと、すべてのユーザーがカテゴリ別に閲覧・ダウンロードできます",
+      "上传即表示你有权分享该主题，且内容不含侵权、违法违规信息。本站为爱好者非经营性分享站，不对用户上传内容负责，管理员有权移除不当主题。":
+        "アップロードすると、そのテーマを共有する権利があり、権利侵害や違法な内容を含まないことを表明したものとみなします。本サイトは愛好家による非営利の共有サイトで、ユーザーの投稿内容に責任を負いません。管理者は不適切なテーマを削除できます。",
+      "主题名称 *": "テーマ名 *",
+      "资源类型": "リソースの種類",
+      "完整主题 · 背景 + 启动项图标": "フルテーマ · 背景 + 起動項目アイコン",
+      "图标区 · 只分享启动项图标": "アイコン · 起動項目アイコンのみ",
+      "背景区 · 只分享背景图": "背景 · 背景画像のみ",
+      "字体区 · 只分享字体文件": "フォント · フォントファイルのみ",
+      "EFI 配置包 · 按分区生成并脱敏": "EFI 設定パッケージ · パーティションから生成し個人情報を除去",
+      "作者": "作者",
+      "标签（逗号分隔）": "タグ（カンマ区切り）",
+      "简介": "説明",
+      "资源压缩包 * (.zip)": "リソースパッケージ * (.zip)",
+      "完整主题或单类资源包，均为 .zip": "フルテーマまたは単一リソースのパッケージ（いずれも .zip）",
+      "预览图（可选，可多选）": "プレビュー画像（任意、複数可）",
+      "PNG / JPG，第一张作为封面": "PNG / JPG。1 枚目がカバーになります",
+      "上传口令（服务器启用时填写，可留空）": "アップロード用トークン（サーバーで必要な場合のみ）",
+      "发布到商店": "ストアに公開",
+      "例如：Acidanthera GoldenGate": "例：Acidanthera GoldenGate",
+      "匿名": "匿名",
+      "简约, 深色, macOS": "ミニマル, ダーク, macOS",
+      "主题特点、适用分辨率、说明…": "特徴、対応解像度、補足など…",
+      "留空即可": "空欄で可",
+      "在 macOS 版": "macOS 版",
+      "的「主题商店」窗口地址栏填入上方地址，即可按分类浏览、下载并一键应用主题。":
+        "の「テーマストア」ウインドウのアドレス欄に上記のアドレスを入力すると、カテゴリ別に閲覧・ダウンロードし、ワンクリックで適用できます。",
+      "后端为纯文件存储、无数据库；部分免费托管重启会清空上传内容，生产环境请挂载持久磁盘。":
+        "バックエンドはファイル保存のみでデータベースはありません。一部の無料ホスティングでは再起動でアップロード内容が消えるため、本番環境では永続ディスクをマウントしてください。",
+      "登录后可删除商店里不当的主题资源。账号密码由站点管理员在服务器配置，不会出现在网页中。":
+        "ログインすると不適切なテーマを削除できます。認証情報はサーバー側で設定され、ページには表示されません。",
+      "账号": "アカウント",
+      "当前已登录管理员，主题卡片上会显示「删除」按钮。": "管理者としてログイン中です。テーマカードに「削除」ボタンが表示されます。",
+      "发布 App 新版本": "アプリの新バージョンを公開",
+      "当前线上版本：加载中…": "現在の公開バージョン：読み込み中…",
+      "版本号": "バージョン番号",
+      "更新说明": "更新内容",
+      "发布包（.dmg）": "配布パッケージ（.dmg）",
+      "发布新版本": "新しいバージョンを公開",
+      "管理员授权": "管理者権限の付与",
+      "把已注册的普通用户提升为管理员，对方登录后即可删除主题与任意评论。仅超级管理员（服务器配置的账号）可操作。":
+        "登録済みの一般ユーザーを管理者に昇格します。ログイン後はテーマと任意のコメントを削除できます。操作できるのはスーパー管理者（サーバー設定のアカウント）のみです。",
+      "授予管理员": "管理者権限を付与",
+      "例如 2.5.0": "例 2.5.0",
+      "本次更新内容，会显示在 App 的更新提示框里": "今回の変更点。アプリの更新ダイアログに表示されます",
+      "对方注册时用的用户名": "相手が登録したユーザー名",
+      "管理员密码": "管理者パスワード",
+      "注册后即可参与评论。用户名 2-20 位中文 / 字母 / 数字 / 下划线，密码 6 位以上；昵称用于评论区展示，可留空。":
+        "登録するとコメントできます。ユーザー名は 2〜20 文字の中国語・英字・数字・アンダースコア、パスワードは 6 文字以上。ニックネームはコメント欄に表示され、空欄でも構いません。",
+      "注册": "登録",
+      "昵称（展示用，可留空）": "ニックネーム（表示用、任意）",
+      "确认密码": "パスワードの確認",
+      "当前登录：": "ログイン中：",
+      "编辑个人资料": "プロフィールを編集",
+      "头像、昵称和个人简介会展示在你的主页、主题作者行与评论区。用户名也是登录账号，修改后请用新用户名登录。":
+        "アバター・ニックネーム・自己紹介はプロフィール、テーマの作者行、コメント欄に表示されます。ユーザー名はログイン ID でもあるため、変更後は新しい名前でログインしてください。",
+      "上传头像": "アバターをアップロード",
+      "移除头像": "アバターを削除",
+      "用户名（登录账号）": "ユーザー名（ログイン ID）",
+      "昵称（展示名）": "ニックネーム（表示名）",
+      "个人简介": "自己紹介",
+      "修改密码（可选）": "パスワード変更（任意）",
+      "保存资料": "プロフィールを保存",
+      "你的用户名": "あなたのユーザー名",
+      "评论区展示的名字，留空则用用户名": "コメント欄に表示される名前。空欄ならユーザー名",
+      "再输一次密码": "もう一度パスワードを入力",
+      "留空则使用用户名": "空欄ならユーザー名を使用",
+      "介绍一下自己…": "自己紹介を入力…",
+      "原密码": "現在のパスワード",
+      "新密码（6-64 位）": "新しいパスワード（6〜64 文字）",
+      "主题详情": "テーマ詳細",
+      "查看主页": "プロフィールを見る",
+      "版本号，如 1.1": "バージョン（例 1.1）",
+      "更新说明（可选）": "更新内容（任意）",
+      "首页": "ホーム",
+      "上传": "アップロード",
+      "我的": "マイページ",
+      "底部导航": "下部ナビゲーション",
+      "删除": "削除",
+      "上传中…": "アップロード中…",
+      "加载中…": "読み込み中…",
+      "暂无评论，来说两句吧。": "コメントはまだありません。最初の 1 件を書きましょう。",
+      "发布": "投稿",
+      "保存": "保存",
+      "已完成": "完了",
+      "失败": "失敗",
+      "成功": "完了"
+    },
+
+    ko: {
+      "· 每周一自动轮换，本周精选 {n} 款": "· 매주 월요일에 자동으로 바뀌며 이번 주 추천은 {n}개",
+      "第 {n} 张": "슬라이드 {n}",
+      "OC Theme Studio · 主题商店": "OC Theme Studio · 테마 스토어",
+      "按完整主题 / 图标区 / 背景区 / 字体区 / EFI 配置包浏览、下载并上传 OpenCore 资源 — 任何平台都能通过浏览器参与":
+        "전체 테마 / 아이콘 / 배경 / 글꼴 / EFI 구성 패키지별로 OpenCore 리소스를 둘러보고 내려받고 올리세요. 어떤 플랫폼에서든 브라우저로 참여할 수 있습니다",
+      "登录 / 注册": "로그인 / 가입",
+      "管理员登录": "관리자 로그인",
+      "App 服务器地址": "앱 서버 주소",
+      "复制地址": "주소 복사",
+      "可视化编辑你的 OpenCore 主题": "OpenCore 테마를 비주얼로 편집",
+      "图标、背景、字体与 EFI 配置包的可视化编辑。在 App 里直接浏览、下载并应用本站主题。":
+        "아이콘, 배경, 글꼴, EFI 구성 패키지를 비주얼로 편집합니다. 앱에서 이 사이트의 테마를 바로 둘러보고 내려받아 적용할 수 있습니다.",
+      "开始浏览主题 →": "테마 둘러보기 →",
+      "上一张": "이전",
+      "下一张": "다음",
+      "精选主题轮播": "추천 테마",
+      "每周精选": "이번 주 추천",
+      "按周自动轮换的精选主题": "매주 자동으로 바뀌는 엄선 테마",
+      "功能": "기능",
+      "图标、背景、字体与 EFI 配置包的可视化编辑": "아이콘, 배경, 글꼴, EFI 구성 패키지의 비주얼 편집",
+      "启动项图标": "부팅 항목 아이콘",
+      "编辑每个启动项的图标，实时预览，导出 ICNS。": "부팅 항목마다 아이콘을 편집하고 실시간으로 미리 본 뒤 ICNS로 내보냅니다.",
+      "背景与字体": "배경 및 글꼴",
+      "替换 OpenCanopy 背景图与字体，按分辨率预览。": "OpenCanopy 배경과 글꼴을 교체하고 해상도별로 미리 봅니다.",
+      "EFI 配置包": "EFI 구성 패키지",
+      "按分区生成、自动脱敏的 EFI 配置包。": "파티션에서 생성하고 식별 정보를 자동 제거한 EFI 구성 패키지.",
+      "主题商店": "테마 스토어",
+      "浏览、下载与上传主题，直接应用到当前配置。": "테마를 둘러보고 내려받고 올린 뒤 현재 구성에 바로 적용합니다.",
+      "OC Theme Studio 桌面版": "OC Theme Studio 데스크톱 버전",
+      "macOS 原生应用，可直接应用商店里的主题": "스토어 테마를 바로 적용하는 macOS 네이티브 앱",
+      "图形化编辑 OpenCore 启动项图标、背景与字体，生成 EFI 配置包。也可在本机直接浏览、下载并应用本站主题。":
+        "OpenCore 부팅 항목 아이콘, 배경, 글꼴을 그래픽으로 편집하고 EFI 구성 패키지를 만듭니다. 앱을 벗어나지 않고 이 사이트의 테마를 둘러보고 내려받아 적용할 수도 있습니다.",
+      "版本查询中…": "버전 확인 중…",
+      "下载 DMG": "DMG 내려받기",
+      "主题": "테마",
+      "创作者": "창작자",
+      "全部主题": "전체 테마",
+      "搜索主题、作者或标签…": "테마, 작성자, 태그 검색…",
+      "商店还没有主题，右侧上传第一个吧。": "아직 테마가 없습니다. 오른쪽에서 첫 테마를 올려 주세요.",
+      "分类": "분류",
+      "评论": "댓글",
+      "下载": "다운로드",
+      "大小": "크기",
+      "版本": "버전",
+      "关闭": "닫기",
+      "取消": "취소",
+      "登录": "로그인",
+      "退出登录": "로그아웃",
+      "编辑资料": "프로필 편집",
+      "上传主题": "테마 업로드",
+      "用户名": "사용자 이름",
+      "密码": "비밀번호",
+      "删除主题？": "이 테마를 삭제할까요?",
+      "确定要删除": "삭제:",
+      "吗？": "",
+      "主题包、预览图与下载记录都会被永久移除，此操作不可撤销。":
+        "테마 패키지, 미리보기 이미지, 다운로드 기록이 모두 영구 삭제됩니다. 되돌릴 수 없습니다.",
+      "确认删除": "삭제 확인",
+      "暂无预览图": "미리보기 이미지 없음",
+      "完整主题": "전체 테마",
+      "封面管理": "커버 관리",
+      "上传自定义封面": "커버 업로드",
+      "自动生成封面": "커버 자동 생성",
+      "追加预览图": "미리보기 이미지 추가",
+      "删除当前图": "현재 이미지 삭제",
+      "主题简介": "테마 소개",
+      "展开全文": "더 보기",
+      "标签": "태그",
+      "版本历史": "버전 기록",
+      "上传新版本": "새 버전 업로드",
+      "同分类推荐": "같은 분류 추천",
+      "下载主题": "테마 내려받기",
+      "个人主页": "프로필",
+      "我的主页": "내 페이지",
+      "发表评论": "댓글 작성",
+      "主题下载": "테마 다운로드",
+      "还没有上传主题。": "아직 올린 테마가 없습니다.",
+      "还没有发表评论。": "아직 작성한 댓글이 없습니다.",
+      "← 返回主题商店": "← 스토어로 돌아가기",
+      "上传主题 / 资源": "테마 / 리소스 업로드",
+      "▼ 展开": "▼ 펼치기",
+      "← 收起上传面板": "← 업로드 패널 접기",
+      "选择类型后，所有用户都能按分类浏览与下载": "유형을 고르면 모든 사용자가 분류별로 둘러보고 내려받을 수 있습니다",
+      "上传即表示你有权分享该主题，且内容不含侵权、违法违规信息。本站为爱好者非经营性分享站，不对用户上传内容负责，管理员有权移除不当主题。":
+        "업로드하면 해당 테마를 공유할 권리가 있고 권리 침해나 위법 내용이 없음을 확인한 것으로 봅니다. 본 사이트는 취미로 운영되는 비영리 공유 사이트이며 사용자 업로드 내용에 책임지지 않습니다. 관리자는 부적절한 테마를 삭제할 수 있습니다.",
+      "主题名称 *": "테마 이름 *",
+      "资源类型": "리소스 유형",
+      "完整主题 · 背景 + 启动项图标": "전체 테마 · 배경 + 부팅 항목 아이콘",
+      "图标区 · 只分享启动项图标": "아이콘 · 부팅 항목 아이콘만",
+      "背景区 · 只分享背景图": "배경 · 배경 이미지만",
+      "字体区 · 只分享字体文件": "글꼴 · 글꼴 파일만",
+      "EFI 配置包 · 按分区生成并脱敏": "EFI 구성 패키지 · 파티션에서 생성하고 식별 정보 제거",
+      "作者": "작성자",
+      "标签（逗号分隔）": "태그(쉼표로 구분)",
+      "简介": "설명",
+      "资源压缩包 * (.zip)": "리소스 패키지 * (.zip)",
+      "完整主题或单类资源包，均为 .zip": "전체 테마 또는 단일 리소스 패키지, 모두 .zip",
+      "预览图（可选，可多选）": "미리보기 이미지(선택, 여러 장 가능)",
+      "PNG / JPG，第一张作为封面": "PNG / JPG, 첫 장이 커버가 됩니다",
+      "上传口令（服务器启用时填写，可留空）": "업로드 토큰(서버에서 요구할 때만 입력)",
+      "发布到商店": "스토어에 게시",
+      "例如：Acidanthera GoldenGate": "예: Acidanthera GoldenGate",
+      "匿名": "익명",
+      "简约, 深色, macOS": "미니멀, 다크, macOS",
+      "主题特点、适用分辨率、说明…": "특징, 지원 해상도, 참고 사항…",
+      "留空即可": "비워 두세요",
+      "在 macOS 版": "macOS 버전",
+      "的「主题商店」窗口地址栏填入上方地址，即可按分类浏览、下载并一键应用主题。":
+        "의 '테마 스토어' 창 주소란에 위 주소를 입력하면 분류별로 둘러보고 내려받아 한 번에 적용할 수 있습니다.",
+      "后端为纯文件存储、无数据库；部分免费托管重启会清空上传内容，生产环境请挂载持久磁盘。":
+        "백엔드는 파일 저장만 사용하며 데이터베이스가 없습니다. 일부 무료 호스팅은 재시작 시 업로드가 지워지므로 운영 환경에서는 영구 디스크를 마운트하세요.",
+      "登录后可删除商店里不当的主题资源。账号密码由站点管理员在服务器配置，不会出现在网页中。":
+        "로그인하면 부적절한 테마를 삭제할 수 있습니다. 계정 정보는 서버에서 설정되며 페이지에 표시되지 않습니다.",
+      "账号": "계정",
+      "当前已登录管理员，主题卡片上会显示「删除」按钮。": "관리자로 로그인했습니다. 테마 카드에 '삭제' 버튼이 표시됩니다.",
+      "发布 App 新版本": "앱 새 버전 게시",
+      "当前线上版本：加载中…": "현재 배포 버전: 불러오는 중…",
+      "版本号": "버전 번호",
+      "更新说明": "변경 사항",
+      "发布包（.dmg）": "배포 패키지(.dmg)",
+      "发布新版本": "새 버전 게시",
+      "管理员授权": "관리자 권한 부여",
+      "把已注册的普通用户提升为管理员，对方登录后即可删除主题与任意评论。仅超级管理员（服务器配置的账号）可操作。":
+        "가입한 일반 사용자를 관리자로 승격합니다. 로그인 후 테마와 모든 댓글을 삭제할 수 있습니다. 슈퍼 관리자(서버 설정 계정)만 실행할 수 있습니다.",
+      "授予管理员": "관리자 권한 부여",
+      "例如 2.5.0": "예: 2.5.0",
+      "本次更新内容，会显示在 App 的更新提示框里": "이번 변경 사항. 앱의 업데이트 안내에 표시됩니다",
+      "对方注册时用的用户名": "상대가 가입할 때 쓴 사용자 이름",
+      "管理员密码": "관리자 비밀번호",
+      "注册后即可参与评论。用户名 2-20 位中文 / 字母 / 数字 / 下划线，密码 6 位以上；昵称用于评论区展示，可留空。":
+        "가입하면 댓글을 남길 수 있습니다. 사용자 이름은 2~20자의 중국어/영문/숫자/밑줄, 비밀번호는 6자 이상입니다. 닉네임은 댓글에 표시되며 비워도 됩니다.",
+      "注册": "가입",
+      "昵称（展示用，可留空）": "닉네임(표시용, 선택)",
+      "确认密码": "비밀번호 확인",
+      "当前登录：": "로그인:",
+      "编辑个人资料": "프로필 편집",
+      "头像、昵称和个人简介会展示在你的主页、主题作者行与评论区。用户名也是登录账号，修改后请用新用户名登录。":
+        "프로필 사진, 닉네임, 소개는 내 페이지와 테마 작성자 줄, 댓글에 표시됩니다. 사용자 이름은 로그인 계정이기도 하므로 변경 후에는 새 이름으로 로그인하세요.",
+      "上传头像": "프로필 사진 업로드",
+      "移除头像": "프로필 사진 제거",
+      "用户名（登录账号）": "사용자 이름(로그인 계정)",
+      "昵称（展示名）": "닉네임(표시 이름)",
+      "个人简介": "소개",
+      "修改密码（可选）": "비밀번호 변경(선택)",
+      "保存资料": "프로필 저장",
+      "你的用户名": "사용자 이름",
+      "评论区展示的名字，留空则用用户名": "댓글에 표시될 이름. 비우면 사용자 이름",
+      "再输一次密码": "비밀번호를 한 번 더 입력",
+      "留空则使用用户名": "비우면 사용자 이름 사용",
+      "介绍一下自己…": "자기소개를 입력하세요…",
+      "原密码": "현재 비밀번호",
+      "新密码（6-64 位）": "새 비밀번호(6~64자)",
+      "主题详情": "테마 상세",
+      "查看主页": "프로필 보기",
+      "版本号，如 1.1": "버전, 예: 1.1",
+      "更新说明（可选）": "변경 사항(선택)",
+      "首页": "홈",
+      "上传": "업로드",
+      "我的": "내 정보",
+      "底部导航": "하단 탐색",
+      "删除": "삭제",
+      "上传中…": "업로드 중…",
+      "加载中…": "불러오는 중…",
+      "暂无评论，来说两句吧。": "아직 댓글이 없습니다. 첫 댓글을 남겨 보세요.",
+      "发布": "게시",
+      "保存": "저장",
+      "已完成": "완료",
+      "失败": "실패",
+      "成功": "완료"
+    }
+  };
+
+  var ATTRS = ["placeholder", "title", "aria-label", "alt"];
+  var cur = "zh";
+  try { cur = localStorage.getItem("oc_lang") || "zh"; } catch (e) {}
+  if (cur !== "zh" && !DICT[cur]) cur = "zh";
+
+  function trText(src) {
+    if (cur === "zh") return src;
+    var d = DICT[cur] || {};
+    if (d[src] != null) return d[src];
+    // 带数字的文案：把数字掩成 {n} 再查，命中后把数字填回目标语言的位置
+    var masked = src.replace(/\d+/g, "{n}");
+    if (masked !== src && d[masked] != null) {
+      var nums = src.match(/\d+/g) || [];
+      var i = 0;
+      return d[masked].replace(/\{n\}/g, function () {
+        var v = nums[i]; i++;
+        return v === undefined ? "{n}" : v;
+      });
+    }
+    return src;
+  }
+
+  var applying = false;
+
+  function applyTextNode(node) {
+    if (node.__zh === undefined) node.__zh = node.nodeValue;
+    var raw = node.__zh;
+    var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(raw);
+    if (!m) return;
+    var core = m[2];
+    if (!core) return;
+    var out = m[1] + trText(core) + m[3];
+    if (node.nodeValue !== out) node.nodeValue = out;
+  }
+
+  function applyAttrs(el) {
+    for (var k = 0; k < ATTRS.length; k++) {
+      var a = ATTRS[k];
+      if (!el.hasAttribute || !el.hasAttribute(a)) continue;
+      var key = "__zh_" + a;
+      if (el[key] === undefined) el[key] = el.getAttribute(a);
+      var out = trText(el[key]);
+      if (el.getAttribute(a) !== out) el.setAttribute(a, out);
+    }
+  }
+
+  function applyI18n(root) {
+    if (applying) return;
+    applying = true;
+    try {
+      root = root || document.body;
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (n) {
+          var p = n.parentNode;
+          if (p && (p.nodeName === "SCRIPT" || p.nodeName === "STYLE")) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      var list = [], n;
+      while ((n = walker.nextNode())) list.push(n);
+      for (var i = 0; i < list.length; i++) applyTextNode(list[i]);
+      if (root.querySelectorAll) {
+        applyAttrs(root);
+        var els = root.querySelectorAll("[placeholder],[title],[aria-label],[alt]");
+        for (var j = 0; j < els.length; j++) applyAttrs(els[j]);
+      }
+      document.documentElement.lang = cur === "zh" ? "zh-Hans" : cur;
+      document.title = trText("OC Theme Studio · 主题商店");
+      var sel = document.getElementById("langSelect");
+      if (sel && sel.value !== cur) sel.value = cur;
+    } finally {
+      applying = false;
+    }
+  }
+
+  window.applyI18n = applyI18n;
+  window.setLang = function (l) {
+    if (l !== "zh" && !DICT[l]) l = "zh";
+    cur = l;
+    try { localStorage.setItem("oc_lang", l); } catch (e) {}
+    applyI18n();
+  };
+  window.currentLang = function () { return cur; };
+
+  function boot() {
+    applyI18n();
+    // 动态渲染（主题卡片、评论、弹窗）也要跟着换语言，用观察器兜底。
+    var timer = null;
+    var mo = new MutationObserver(function () {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () { applyI18n(); }, 60);
+    });
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+
 </body>
 </html>

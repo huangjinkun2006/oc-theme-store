@@ -11,6 +11,11 @@ venv/
 *.egg-info/
 .pytest_cache/
 
+# 手工备份（改前端前的留底，不进版本库）
+*.bak
+*.bak-*
+*.bak.*
+
 # 系统 / 编辑器
 .DS_Store
 .idea/
