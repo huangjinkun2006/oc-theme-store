@@ -3078,12 +3078,12 @@ window.addEventListener('hashchange',function(){
     var themeEls = (root || document.body).querySelectorAll(
       ".card .name, .card .desc, .weekly-name, .weekly-desc, " +
       ".hero-title, .hero-desc, #detailName, #detailDesc");
-    for (var ti = 0; ti < themeEls.length && batch.length < 40; ti++) {
+    for (var ti = 0; ti < themeEls.length && batch.length < 16; ti++) {
       var el = themeEls[ti];
       var tn = el.firstChild;
       queueText(tn && tn.__zh !== undefined ? tn.__zh : el.textContent, el);
     }
-    while ((n = walker.nextNode()) && batch.length < 40) {
+    while ((n = walker.nextNode()) && batch.length < 16) {
       queueText(n.__zh, n.parentNode);
     }
     if (!batch.length) return;

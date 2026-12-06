@@ -132,7 +132,7 @@ def translate(texts: list, target: str) -> list:
         method="POST",
     )
     try:
-        with url_request.urlopen(req, timeout=20) as resp:
+        with url_request.urlopen(req, timeout=60) as resp:
             raw = json.loads(resp.read().decode("utf-8"))
         content = raw["choices"][0]["message"]["content"]
         parsed = _parse_numbered(content, len(pending))
