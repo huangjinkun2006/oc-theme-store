@@ -109,6 +109,7 @@ import uvicorn
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, HTMLResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.concurrency import run_in_threadpool
 
 try:
     import pymysql
@@ -1340,7 +1341,9 @@ async def api_translate(request: Request):
     if not theme_translation.configured():
         return {"ok": False, "error": "translation_not_configured",
                 "translations": clean}
-    out = theme_translation.translate(clean, target)
+    # The model call blocks on the network; keep it off the event loop or a
+    # slow upstream would stall every other endpoint (including app updates).
+    out = await run_in_threadpool(theme_translation.translate, clean, target)
     return {"ok": True, "translations": out, "model": theme_translation.model_name()}
 
 
