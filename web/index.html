@@ -3046,6 +3046,16 @@ window.addEventListener('hashchange',function(){
     applyI18n();
   };
   window.currentLang = function () { return cur; };
+  window.__i18nDebug = function () {
+    var el = document.querySelector('.card .name');
+    var tn = el && el.firstChild;
+    var raw = tn && tn.__zh;
+    return { cur: cur, translating: translating,
+             attempted: Object.keys(attempted[cur] || {}).length,
+             dyn: Object.keys(DYN[cur] || {}).length,
+             raw: raw || null, hasDyn: !!(raw && DYN[cur] && DYN[cur][raw]) };
+  };
+  window.__runI18n = function () { translateDynamic(document.body); };
 
   // Send still-Chinese, user-authored strings (theme names / descriptions) to
   // the model-backed /api/translate endpoint. attempted[] makes this a one-shot
@@ -3097,12 +3107,12 @@ window.addEventListener('hashchange',function(){
         d.translations.forEach(function (v, i) {
           if (v && v !== batch[i]) DYN[lang][batch[i]] = v;
         });
-        if (lang === cur) applyI18n();
+        if (lang === cur) setTimeout(function () { applyI18n(); }, 0);
       }
     }).catch(function () {}).finally(function () {
       translating = false;
       // Pick up anything rendered while the request was in flight.
-      setTimeout(function () { translateDynamic(document.body); }, 80);
+      setTimeout(function () { if (lang === cur) applyI18n(); translateDynamic(document.body); }, 80);
     });
   }
 
