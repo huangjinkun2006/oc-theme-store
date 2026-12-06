@@ -3061,14 +3061,30 @@ window.addEventListener('hashchange',function(){
       }
     });
     var batch = [], n;
-    while ((n = walker.nextNode())) {
-      var raw = n.__zh;
-      if (!raw || raw.length > 120 || !/[\u4e00-\u9fff]/.test(raw)) continue;
-      if (DICT[lang] && (DICT[lang][raw] != null || DICT[lang][raw.replace(/\d+/g, "{n}")] != null)) continue;
-      if (DYN[lang][raw] != null || attempted[lang][raw]) continue;
+    function queueText(raw, node) {
+      raw = (raw || "").trim();
+      if (!raw || raw.length > 120 || !/[\u4e00-\u9fff]/.test(raw)) return false;
+      if (DICT[lang] && (DICT[lang][raw] != null || DICT[lang][raw.replace(/\d+/g, "{n}")] != null)) return false;
+      if (DYN[lang][raw] != null || attempted[lang][raw]) return false;
       attempted[lang][raw] = 1;
+      if (node && node.firstChild && node.firstChild.__zh === undefined) {
+        node.firstChild.__zh = raw;   // make applyI18n() able to replace it later
+      }
       batch.push(raw);
-      if (batch.length >= 40) break;
+      return true;
+    }
+    // Theme copy first: a generic text walk used to spend the whole batch on
+    // static UI labels and never reached the actual theme names/descriptions.
+    var themeEls = (root || document.body).querySelectorAll(
+      ".card .name, .card .desc, .weekly-name, .weekly-desc, " +
+      ".hero-title, .hero-desc, #detailName, #detailDesc");
+    for (var ti = 0; ti < themeEls.length && batch.length < 40; ti++) {
+      var el = themeEls[ti];
+      var tn = el.firstChild;
+      queueText(tn && tn.__zh !== undefined ? tn.__zh : el.textContent, el);
+    }
+    while ((n = walker.nextNode()) && batch.length < 40) {
+      queueText(n.__zh, n.parentNode);
     }
     if (!batch.length) return;
     translating = true;
