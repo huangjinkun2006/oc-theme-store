@@ -2963,6 +2963,7 @@ window.addEventListener('hashchange',function(){
   // once per language, then cached here and on disk.
   var DYN = { en: {}, ja: {}, ko: {} };
   var attempted = { en: {}, ja: {}, ko: {} };
+  var retryAfter = { en: {}, ja: {}, ko: {} };
   var translating = false;
 
   function trText(src) {
@@ -3076,6 +3077,7 @@ window.addEventListener('hashchange',function(){
       if (!raw || raw.length > 320 || !/[\u4e00-\u9fff]/.test(raw)) return false;
       if (DICT[lang] && (DICT[lang][raw] != null || DICT[lang][raw.replace(/\d+/g, "{n}")] != null)) return false;
       if (DYN[lang][raw] != null || attempted[lang][raw]) return false;
+      if (retryAfter[lang][raw] && Date.now() < retryAfter[lang][raw]) return false;
       attempted[lang][raw] = 1;
       if (node && node.firstChild && node.firstChild.__zh === undefined) {
         node.firstChild.__zh = raw;   // make applyI18n() able to replace it later
@@ -3106,6 +3108,7 @@ window.addEventListener('hashchange',function(){
       if (d && d.ok && Array.isArray(d.translations)) {
         d.translations.forEach(function (v, i) {
           if (v && v !== batch[i]) DYN[lang][batch[i]] = v;
+          else { delete attempted[lang][batch[i]]; retryAfter[lang][batch[i]] = Date.now() + 60000; }
         });
         if (lang === cur) setTimeout(function () { applyI18n(); }, 0);
       }
