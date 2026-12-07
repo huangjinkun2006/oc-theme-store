@@ -111,10 +111,15 @@
   select:hover{border-color:var(--accent)}
 
   /* ---------- 最新版 ---------- */
-  .hero{padding:38px 0 6px}
+  .hero{padding:34px 0 6px}
+  .hero-top{display:flex;align-items:center;gap:18px;margin-bottom:22px}
+  .hero-icon{flex:0 0 auto;width:96px;height:96px;border-radius:22px;overflow:hidden;
+    box-shadow:0 10px 26px rgba(20,50,110,.18),0 2px 6px rgba(20,50,110,.12)}
+  .hero-icon img{width:100%;height:100%;display:block}
+  .hero-text{min-width:0}
   .kicker{font:700 10px var(--mono);letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
-  .hero h1{font-size:30px;line-height:1.2;margin:8px 0 10px;letter-spacing:-.4px}
-  .lead{font-size:14px;color:var(--muted);margin:0 0 22px;max-width:620px}
+  .hero h1{font-size:28px;line-height:1.2;margin:6px 0 7px;letter-spacing:-.4px}
+  .lead{font-size:13.5px;color:var(--muted);margin:0;max-width:600px}
 
   .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;
     box-shadow:var(--shadow);padding:20px}
@@ -186,9 +191,11 @@
   .foot .beian .sep{opacity:.4}
 
   @media (max-width:640px){
-    .hero{padding:26px 0 4px}
-    .hero h1{font-size:22px}
-    .lead{font-size:12.5px;margin-bottom:16px}
+    .hero{padding:24px 0 4px}
+    .hero-top{gap:13px;margin-bottom:16px}
+    .hero-icon{width:68px;height:68px;border-radius:16px}
+    .hero h1{font-size:21px;margin:4px 0 5px}
+    .lead{font-size:12.5px;margin:0}
     .card{padding:15px;border-radius:12px}
     .latest{grid-template-columns:minmax(0,1fr)}
     .latest .btn{width:100%}
@@ -213,7 +220,7 @@
 <header>
   <div class="wrap">
     <a class="back" href="/">← 返回主题商店</a>
-    <div class="brandline"><img src="/static/favicon.png" alt=""><span>OC Theme Studio</span></div>
+    <div class="brandline"><img src="/static/app-icon.png" alt=""><span>OC Theme Studio</span></div>
     <div class="spacer"></div>
     <select id="themeSelect" aria-label="站点主题">
       <option value="default">🎨 默认</option>
@@ -227,9 +234,14 @@
 
 <div class="wrap">
   <section class="hero">
-    <div class="kicker">Download</div>
-    <h1>下载 OC Theme Studio</h1>
-    <p class="lead">macOS 原生应用，图形化编辑 OpenCore 启动项图标、背景与字体，生成 EFI 配置包，并可直接浏览、下载、应用本站主题。</p>
+    <div class="hero-top">
+      <div class="hero-icon"><img src="/static/app-icon.png" alt="OC Theme Studio"></div>
+      <div class="hero-text">
+        <div class="kicker">Download</div>
+        <h1>OC Theme Studio</h1>
+        <p class="lead">macOS 原生应用，图形化编辑 OpenCore 启动项图标、背景与字体，生成 EFI 配置包，并可直接浏览、下载、应用本站主题。</p>
+      </div>
+    </div>
 
     <div class="card latest" id="latestCard">
       <div class="empty-box" id="latestLoading">正在读取版本信息…</div>
