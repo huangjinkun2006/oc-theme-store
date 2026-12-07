@@ -805,6 +805,9 @@ API_KEYS_FILE = DATA / "api_keys.json"
 _API_KEYS_LOCK = threading.Lock()
 API_KEY_PREFIX = "oct_"
 MAX_API_KEYS_PER_USER = 5
+# AI 自助开户：配置后 POST /api/ai/onboard 需带 X-AI-Onboard-Key 头；
+# 未配置时沿用普通注册的 IP 限流即可（与 /api/users/register 同等保护）。
+AI_ONBOARD_SECRET = os.environ.get("STORE_AI_ONBOARD_SECRET", "").strip()
 
 
 def _db_connect():
@@ -1940,6 +1943,78 @@ async def user_register(request: Request):
     return {"ok": True, "token": tok, "expiresAt": exp,
             "sessionHours": USER_SESSION_HOURS,
             **public_user_fields(users[key], key)}
+
+
+@app.post("/api/ai/onboard")
+async def ai_onboard(request: Request):
+    """AI 自助开户：一步创建账号 + 签发上传密钥，返回给 AI 直接可用。
+
+    用于让 WorkBuddy 等 AI 拥有自己的账号身份上传主题，不挂在真人账号下。
+    保护：可选 STORE_AI_ONBOARD_SECRET（X-AI-Onboard-Key），未配置时沿用
+    与普通注册相同的 IP 限流；复用全部用户名/密码校验，不绕过安全规则。
+    """
+    secret = request.headers.get("x-ai-onboard-key", "").strip()
+    if AI_ONBOARD_SECRET and not hmac.compare_digest(secret, AI_ONBOARD_SECRET):
+        raise HTTPException(status_code=401, detail="开户密钥不正确")
+    ip = client_ip(request)
+    if not reg_allowed(ip):
+        raise HTTPException(status_code=429, detail="本网络开户过于频繁，请 1 小时后再试")
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="请求格式错误")
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail="请求格式错误")
+    name = str(body.get("login") or body.get("username") or "").strip()
+    pwd = str(body.get("password") or "")
+    nick = str(body.get("nick") or body.get("nickname") or "").strip()
+    if not USER_NAME_RE.match(name):
+        raise HTTPException(status_code=400,
+                            detail="账号名需为 2-20 位中文、字母、数字或下划线")
+    if len(pwd) < 6 or len(pwd) > 64:
+        raise HTTPException(status_code=400, detail="密码需为 6-64 位")
+    if len(nick) > 24:
+        raise HTTPException(status_code=400, detail="昵称不能超过 24 字")
+    display = nick or name
+    key = name.lower()
+    # 创建账号（与注册完全相同的校验与存储路径）
+    with _USERS_LOCK:
+        users = load_users()
+        if key in users:
+            raise HTTPException(status_code=409, detail="该账号名已被注册")
+        users[key] = {
+            "name": name, "nick": nick, "pwd": hash_password(pwd),
+            "created": now_iso(),
+        }
+        save_users(users)
+    reg_note(ip)
+    tok, exp = new_user_session(display, key, name)
+    # 立即签发一把上传密钥，账号与密钥同属一个 user_key
+    raw = API_KEY_PREFIX + secrets.token_urlsafe(32)
+    digest = _api_key_hash(raw)
+    kid = uuid.uuid4().hex[:12]
+    preview = raw[:len(API_KEY_PREFIX) + 6] + "…"
+    rec = {
+        "id": kid, "user_key": key, "label": "AI 自助开户",
+        "hash": digest, "preview": preview, "created": now_iso(), "last_used": "",
+    }
+    with _API_KEYS_LOCK:
+        if DB_ENABLED:
+            _db_run("""
+                INSERT INTO oc_store_api_keys (id, user_key, label, hash, preview, created, last_used)
+                VALUES (%s, %s, %s, %s, %s, %s, NULL)
+            """, (kid, key, rec["label"], digest, preview, rec["created"]))
+        else:
+            keys = _api_keys_load()
+            keys.append(rec)
+            _api_keys_save(keys)
+    return {
+        "ok": True, "login": name, "nick": display,
+        "token": tok, "expiresAt": exp, "sessionHours": USER_SESSION_HOURS,
+        "apiKey": raw, "apiKeyId": kid, "apiKeyPreview": preview,
+        "hint": "apiKey 只返回这一次，请让 AI 妥善保存；上传时用 X-API-Key 头带上它。",
+        **public_user_fields(users[key], key),
+    }
 
 
 @app.post("/api/users/login")

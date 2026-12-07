@@ -889,7 +889,7 @@
           <input type="text" id="uploadToken" placeholder="留空即可" autocomplete="off">
           <div class="aikey-box">
             <div class="aikey-head"><b>🤖 AI 上传 / 下载</b><span id="aiKeyCount">—</span></div>
-            <p class="aikey-tip">登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能直接上传主题（记在你名下）或搜索、下载商店里的主题。下载是公开的，不需要密钥；点下方按钮复制完整使用指南。</p>
+            <p class="aikey-tip">登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能上传主题（记在你名下）或搜索、下载主题。想让 AI 用<strong>自己的账号</strong>上传？复制下方指南给 AI，它会通过 /api/ai/onboard 自助开户并拿到专属密钥。下载是公开的，无需密钥。</p>
             <div id="aiKeyLoginTip" class="aikey-login-tip">要先 <a onclick="openAuth()">登录账号</a> 才能管理密钥。</div>
             <div id="aiKeyGuest" style="display:none"></div>
             <div id="aiKeyManage" style="display:none">
@@ -2142,9 +2142,22 @@ function aiGuideText(){
   return [
     '你可以帮我通过 OC Theme Studio 主题商店上传和下载主题。服务器地址：'+origin,
     '',
+    '═══ 零、自助开户（上传前先做，拥有你自己的 AI 账号）═══',
+    '如果没有现成密钥，先调用开户接口一步创建账号 + 拿到上传密钥：',
+    '【接口】POST '+origin+'/api/ai/onboard',
+    '【JSON body】{"login":"账号名(2-20位字母数字中文下划线)","password":"密码(≥6位)","nick":"昵称(可选)"}',
+    '【返回】含 login（账号名）、token（会话）、apiKey（上传密钥）。',
+    '【示例 curl】',
+    'curl -X POST "'+origin+'/api/ai/onboard" \\',
+    '  -H "Content-Type: application/json" \\',
+    '  -d \'{"login":"my_ai_bot","password":"StrongPass123","nick":"我的AI助手"}\'',
+    '开户后主题会挂在这个 AI 账号名下（有自己的个人主页）。',
+    '注意：账号名若已存在会返回 409，换个名字即可；同网络 1 小时最多开户若干次。',
+    '若站主配置了开户密钥，需额外加 HTTP 头 X-AI-Onboard-Key（站主会告诉你）。',
+    '',
     '═══ 一、上传主题 ═══',
     '【接口】POST '+origin+'/api/themes',
-    '【鉴权】HTTP 头 X-API-Key: <我把密钥单独发给你，不要用 X-Upload-Token>',
+    '【鉴权】HTTP 头 X-API-Key: <用开户返回的 apiKey，或站主给你的密钥；不要用 X-Upload-Token>',
     '【表单字段（multipart/form-data）】',
     '- name：主题名称（必填，≤80 字）',
     '- author：作者名（可留空，留空会用密钥所属账号）',
@@ -2797,6 +2810,7 @@ window.addEventListener('hashchange',function(){
       "还没有密钥，点下方「生成密钥」创建一个。": "No keys yet — tap \"Generate key\" below.",
       "＋ 生成密钥": "＋ Generate key",
       "复制 AI 使用指南": "Copy AI guide",
+      "登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能上传主题（记在你名下）或搜索、下载主题。想让 AI 用自己的账号上传？复制下方指南给 AI，它会通过 /api/ai/onboard 自助开户并拿到专属密钥。下载是公开的，无需密钥。": "Sign in to generate a key and hand it to an AI tool such as WorkBuddy — it can upload themes (credited to you) or search and download themes. Want the AI to upload under its own account? Copy the guide below; the AI will self-register via /api/ai/onboard and get its own key. Downloads are public and need no key.",
       "登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能直接上传主题（记在你名下）或搜索、下载商店里的主题。下载是公开的，不需要密钥；点下方按钮复制完整使用指南。": "Sign in to generate a key and hand it to an AI tool such as WorkBuddy. The AI can upload themes (credited to you) or search and download themes from the store. Downloads are public and need no key; tap the button below to copy the full guide.",
       "撤销": "Revoke",
       "密钥已生成，请立即复制保存——关闭后无法再查看：": "Key generated — copy it now, you cannot view it again:",
@@ -2982,6 +2996,7 @@ window.addEventListener('hashchange',function(){
       "还没有密钥，点下方「生成密钥」创建一个。": "鍵がありません。下の「鍵を生成」を押してください。",
       "＋ 生成密钥": "＋ 鍵を生成",
       "复制 AI 使用指南": "AI ガイドをコピー",
+      "登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能上传主题（记在你名下）或搜索、下载主题。想让 AI 用自己的账号上传？复制下方指南给 AI，它会通过 /api/ai/onboard 自助开户并拿到专属密钥。下载是公开的，无需密钥。": "ログインして鍵を生成し、WorkBuddy などの AI ツールに渡してください。AI はテーマをアップロード（あなたの名義）したり検索・ダウンロードできます。AI 自身のアカウントでアップロードしたい場合は、下のガイドをコピーしてください。AI は /api/ai/onboard で自助登録し専用鍵を取得します。ダウンロードは公開で鍵は不要です。",
       "登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能直接上传主题（记在你名下）或搜索、下载商店里的主题。下载是公开的，不需要密钥；点下方按钮复制完整使用指南。": "ログインして鍵を生成し、WorkBuddy などの AI ツールに渡してください。AI はテーマをアップロード（あなたの名義）したり、ストアのテーマを検索・ダウンロードできます。ダウンロードは公開で鍵は不要です。下のボタンで完全なガイドをコピーできます。",
       "撤销": "取り消し",
       "密钥已生成，请立即复制保存——关闭后无法再查看：": "鍵を生成しました。今すぐコピーしてください。再表示できません：",
@@ -3167,6 +3182,7 @@ window.addEventListener('hashchange',function(){
       "还没有密钥，点下方「生成密钥」创建一个。": "키가 없습니다. 아래 '키 생성'을 누르세요.",
       "＋ 生成密钥": "＋ 키 생성",
       "复制 AI 使用指南": "AI 가이드 복사",
+      "登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能上传主题（记在你名下）或搜索、下载主题。想让 AI 用自己的账号上传？复制下方指南给 AI，它会通过 /api/ai/onboard 自助开户并拿到专属密钥。下载是公开的，无需密钥。": "로그인해 키를 생성한 뒤 WorkBuddy 같은 AI 도구에 주세요. AI가 테마를 업로드(내 명의로)하거나 검색·다운로드할 수 있습니다. AI가 자기 계정으로 업로드하길 원한다면 아래 가이드를 복사하세요. AI는 /api/ai/onboard로 직접 가입하고 전용 키를 받습니다. 다운로드는 공개이며 키가 필요 없습니다.",
       "登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能直接上传主题（记在你名下）或搜索、下载商店里的主题。下载是公开的，不需要密钥；点下方按钮复制完整使用指南。": "로그인해 키를 생성한 뒤 WorkBuddy 같은 AI 도구에 주세요. AI가 테마를 업로드(내 명의로)하거나 스토어 테마를 검색·다운로드할 수 있습니다. 다운로드는 공개이며 키가 필요 없습니다. 아래 버튼으로 전체 가이드를 복사하세요.",
       "撤销": "철회",
       "密钥已生成，请立即复制保存——关闭后无法再查看：": "키가 생성되었습니다. 지금 복사하세요. 다시 볼 수 없습니다:",
