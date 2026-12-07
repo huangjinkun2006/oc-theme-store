@@ -153,6 +153,7 @@
 
   /* ---------- 更新日志时间线 ---------- */
   .timeline{position:relative;padding-left:22px}
+  .mt-note{display:none;margin:-6px 0 16px;font-size:11.5px;color:var(--muted);line-height:1.7}
   .timeline:before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line2);opacity:.6}
   .log{position:relative;padding:0 0 22px}
   .log:last-child{padding-bottom:0}
@@ -186,6 +187,10 @@
   .empty-box{padding:26px;text-align:center;color:var(--muted);font-size:13px}
   .foot{margin:44px 0 0;padding:20px 0 46px;border-top:1px solid var(--line);
     font-size:11.5px;color:var(--muted);line-height:1.8}
+  .foot p{margin:0 0 8px}
+  .foot p:last-of-type{margin-bottom:0}
+  .foot code{display:inline-block;padding:2px 7px;border-radius:6px;background:var(--surface2);
+    border:1px solid var(--line);font:600 11px var(--mono);color:var(--text);word-break:break-all}
   .foot .beian{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .foot .beian .ghs{width:14px;height:15px;vertical-align:-2px;margin-right:3px}
   .foot .beian .sep{opacity:.4}
@@ -229,6 +234,12 @@
       <option value="macos">🍎 macOS</option>
       <option value="classic">💾 麦金塔</option>
     </select>
+    <select id="langSelect" aria-label="Language">
+      <option value="zh">中文</option>
+      <option value="en">English</option>
+      <option value="ja">日本語</option>
+      <option value="ko">한국어</option>
+    </select>
   </div>
 </header>
 
@@ -252,6 +263,7 @@
     <h2>更新日志</h2>
     <span class="hint" id="logCount"></span>
   </div>
+  <p class="mt-note" id="mtNote">版本说明由发布者用中文撰写，非中文界面下由机器翻译，可能存在偏差。</p>
   <div class="timeline" id="timeline">
     <div class="empty-box">正在加载…</div>
   </div>
@@ -265,8 +277,9 @@
   </div>
 
   <div class="foot">
-    在 macOS 版 <b>OC Theme Studio</b> 的「主题商店」窗口填入 <code id="base"></code>，即可按分类浏览、下载并一键应用主题。<br>
-    安装：打开 DMG，把 OC Theme Studio 拖进「应用程序」即可。历史版本仅用于回退，建议使用最新版。
+    <p>在 macOS 版 OC Theme Studio 的「主题商店」窗口填入下面的地址，即可按分类浏览、下载并一键应用主题。</p>
+    <code id="base"></code>
+    <p>安装：打开 DMG，把 OC Theme Studio 拖进「应用程序」即可。历史版本仅用于回退，建议使用最新版。</p>
     <div class="beian"><!--ICP_BEIAN--></div>
   </div>
 </div>
@@ -275,9 +288,9 @@
 (function () {
   var THEMES = {default:1, aero:1, minecraft:1, macos:1, classic:1};
   var themeSel = document.getElementById('themeSelect');
-  var cur = document.documentElement.getAttribute('data-theme') || 'default';
-  if (!THEMES[cur]) cur = 'default';
-  themeSel.value = cur;
+  var curTheme = document.documentElement.getAttribute('data-theme') || 'default';
+  if (!THEMES[curTheme]) curTheme = 'default';
+  themeSel.value = curTheme;
   themeSel.addEventListener('change', function () {
     var t = THEMES[themeSel.value] ? themeSel.value : 'default';
     document.documentElement.setAttribute('data-theme', t);
@@ -285,6 +298,291 @@
   });
 
   document.getElementById('base').textContent = location.origin;
+
+  /* ============================================================
+     多语言（简体中文 / English / 日本語 / 한국어）
+     与首页共用 localStorage.oc_lang，中文原文即 key。
+     静态 UI 文案走 DICT；版本说明（用户撰写）走 /api/translate。
+     ============================================================ */
+  var DICT = {
+    en: {
+      "← 返回主题商店": "← Back to store",
+      "🎨 默认": "🎨 Default",
+      "⛏ 我的世界": "⛏ Minecraft",
+      "💾 麦金塔": "💾 Macintosh",
+      "macOS 原生应用，图形化编辑 OpenCore 启动项图标、背景与字体，生成 EFI 配置包，并可直接浏览、下载、应用本站主题。":
+        "A native macOS app for editing OpenCore boot icons, backgrounds and fonts, generating EFI profiles — and browsing, downloading and applying themes from this store.",
+      "最新版": "Latest",
+      "最新": "Latest",
+      "发布日期": "Released",
+      "大小": "Size",
+      "文件名": "File",
+      "下载": "Download",
+      "更新日志": "Changelog",
+      "历史版本": "Previous versions",
+      "保留服务器上现存的全部版本，可回退安装":
+        "Every version still on the server, available for rollback",
+      "共 {n} 个版本": "{n} versions",
+      "版本": "Version",
+      "该版本未填写更新说明。": "No release notes for this version.",
+      "正在读取版本信息…": "Loading version info…",
+      "正在加载…": "Loading…",
+      "读取版本信息失败：": "Failed to load version info: ",
+      "服务器上还没有可下载的版本。": "No downloadable version on the server yet.",
+      "暂无更新日志。": "No changelog yet.",
+      "暂无可下载的历史版本。": "No previous versions available.",
+      "在 macOS 版 OC Theme Studio 的「主题商店」窗口填入下面的地址，即可按分类浏览、下载并一键应用主题。":
+        "Paste the address below into the Theme Store window of the macOS app to browse, download and apply themes in one click.",
+      "安装：打开 DMG，把 OC Theme Studio 拖进「应用程序」即可。历史版本仅用于回退，建议使用最新版。":
+        "Install: open the DMG and drag OC Theme Studio into Applications. Previous versions are for rollback only — the latest is recommended.",
+      "下载 OC Theme Studio · 历史版本与更新日志": "Download OC Theme Studio · Versions & Changelog",
+      "版本说明由发布者用中文撰写，非中文界面下由机器翻译，可能存在偏差。": "Release notes are written in Chinese by the publisher; outside Chinese they are machine-translated and may be imprecise.",
+    },
+    ja: {
+      "← 返回主题商店": "← ストアに戻る",
+      "🎨 默认": "🎨 デフォルト",
+      "⛏ 我的世界": "⛏ マインクラフト",
+      "💾 麦金塔": "💾 マッキントッシュ",
+      "macOS 原生应用，图形化编辑 OpenCore 启动项图标、背景与字体，生成 EFI 配置包，并可直接浏览、下载、应用本站主题。":
+        "macOS ネイティブアプリ。OpenCore の起動アイコン・背景・フォントを編集し、EFI プロファイルを生成。このストアのテーマを閲覧・ダウンロード・適用できます。",
+      "最新版": "最新版",
+      "最新": "最新",
+      "发布日期": "公開日",
+      "大小": "サイズ",
+      "文件名": "ファイル名",
+      "下载": "ダウンロード",
+      "更新日志": "更新履歴",
+      "历史版本": "過去のバージョン",
+      "保留服务器上现存的全部版本，可回退安装":
+        "サーバーに残っている全バージョン。ロールバックに使用できます",
+      "共 {n} 个版本": "全 {n} バージョン",
+      "版本": "バージョン",
+      "该版本未填写更新说明。": "このバージョンの更新内容は未記入です。",
+      "正在读取版本信息…": "バージョン情報を読み込み中…",
+      "正在加载…": "読み込み中…",
+      "读取版本信息失败：": "バージョン情報の取得に失敗しました：",
+      "服务器上还没有可下载的版本。": "ダウンロード可能なバージョンがまだありません。",
+      "暂无更新日志。": "更新履歴はまだありません。",
+      "暂无可下载的历史版本。": "ダウンロード可能な過去バージョンはありません。",
+      "在 macOS 版 OC Theme Studio 的「主题商店」窗口填入下面的地址，即可按分类浏览、下载并一键应用主题。":
+        "macOS 版 App の「テーマストア」に下のアドレスを入力すると、カテゴリ別に閲覧・ダウンロードし、ワンクリックで適用できます。",
+      "安装：打开 DMG，把 OC Theme Studio 拖进「应用程序」即可。历史版本仅用于回退，建议使用最新版。":
+        "インストール：DMG を開き、OC Theme Studio を「アプリケーション」にドラッグします。過去バージョンはロールバック用です。最新版の使用を推奨します。",
+      "下载 OC Theme Studio · 历史版本与更新日志": "OC Theme Studio をダウンロード · 過去バージョンと更新履歴",
+      "版本说明由发布者用中文撰写，非中文界面下由机器翻译，可能存在偏差。": "更新内容は公開者が中国語で記述しており、中国語以外では機械翻訳のため不正確な場合があります。",
+    },
+    ko: {
+      "← 返回主题商店": "← 스토어로 돌아가기",
+      "🎨 默认": "🎨 기본",
+      "⛏ 我的世界": "⛏ 마인크래프트",
+      "💾 麦金塔": "💾 매킨토시",
+      "macOS 原生应用，图形化编辑 OpenCore 启动项图标、背景与字体，生成 EFI 配置包，并可直接浏览、下载、应用本站主题。":
+        "macOS 네이티브 앱입니다. OpenCore 부팅 아이콘·배경·폰트를 편집하고 EFI 프로파일을 생성하며, 이 스토어의 테마를 둘러보고 내려받아 적용할 수 있습니다.",
+      "最新版": "최신 버전",
+      "最新": "최신",
+      "发布日期": "출시일",
+      "大小": "크기",
+      "文件名": "파일명",
+      "下载": "다운로드",
+      "更新日志": "변경 이력",
+      "历史版本": "이전 버전",
+      "保留服务器上现存的全部版本，可回退安装":
+        "서버에 남아 있는 모든 버전이며 롤백에 사용할 수 있습니다",
+      "共 {n} 个版本": "총 {n}개 버전",
+      "版本": "버전",
+      "该版本未填写更新说明。": "이 버전의 변경 사항이 없습니다.",
+      "正在读取版本信息…": "버전 정보를 불러오는 중…",
+      "正在加载…": "불러오는 중…",
+      "读取版本信息失败：": "버전 정보를 불러오지 못했습니다: ",
+      "服务器上还没有可下载的版本。": "다운로드할 수 있는 버전이 없습니다.",
+      "暂无更新日志。": "변경 이력이 없습니다.",
+      "暂无可下载的历史版本。": "다운로드할 수 있는 이전 버전이 없습니다.",
+      "在 macOS 版 OC Theme Studio 的「主题商店」窗口填入下面的地址，即可按分类浏览、下载并一键应用主题。":
+        "macOS 앱의 테마 스토어 창에 아래 주소를 입력하면 카테고리별로 둘러보고 내려받아 한 번에 적용할 수 있습니다.",
+      "安装：打开 DMG，把 OC Theme Studio 拖进「应用程序」即可。历史版本仅用于回退，建议使用最新版。":
+        "설치: DMG를 열고 OC Theme Studio를 '응용 프로그램'으로 드래그하세요. 이전 버전은 롤백용이며 최신 버전 사용을 권장합니다.",
+      "下载 OC Theme Studio · 历史版本与更新日志": "OC Theme Studio 다운로드 · 이전 버전 및 변경 이력",
+      "版本说明由发布者用中文撰写，非中文界面下由机器翻译，可能存在偏差。": "변경 사항은 게시자가 중국어로 작성하며, 중국어 외 언어는 기계 번역이라 부정확할 수 있습니다.",
+    }
+  };
+
+  var ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
+  var lang = 'zh';
+  try { lang = localStorage.getItem('oc_lang') || 'zh'; } catch (e) {}
+  if (lang !== 'zh' && !DICT[lang]) lang = 'zh';
+
+  // 版本说明的模型译文缓存：原文（中文）-> 译文
+  var DYN = { en: {}, ja: {}, ko: {} };
+  var translating = false;
+  var attempted = { en: {}, ja: {}, ko: {} };
+  var retryAt = { en: {}, ja: {}, ko: {} };   // 失败后的冷却时间，冷却过可重试
+
+  function trText(src) {
+    if (lang === 'zh') return src;
+    var d = DICT[lang] || {};
+    if (d[src] != null) return d[src];
+    var masked = src.replace(/\d+/g, '{n}');
+    if (masked !== src && d[masked] != null) {
+      var nums = src.match(/\d+/g) || [];
+      var i = 0;
+      return d[masked].replace(/\{n\}/g, function () {
+        var v = nums[i]; i++;
+        return v === undefined ? '{n}' : v;
+      });
+    }
+    if (DYN[lang] && DYN[lang][src] != null) return DYN[lang][src];
+    return src;
+  }
+
+  var applying = false;
+  function applyTextNode(node) {
+    if (node.__zh === undefined) node.__zh = node.nodeValue;
+    var raw = node.__zh;
+    var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(raw);
+    if (!m) return;
+    var core = m[2];
+    if (!core) return;
+    var out = m[1] + trText(core) + m[3];
+    if (node.nodeValue !== out) node.nodeValue = out;
+  }
+  function applyAttrs(el) {
+    for (var k = 0; k < ATTRS.length; k++) {
+      var a = ATTRS[k];
+      if (!el.hasAttribute || !el.hasAttribute(a)) continue;
+      var key = '__zh_' + a;
+      if (el[key] === undefined) el[key] = el.getAttribute(a);
+      var out = trText(el[key]);
+      if (el.getAttribute(a) !== out) el.setAttribute(a, out);
+    }
+  }
+  function applyI18n(root) {
+    if (applying) return;
+    applying = true;
+    try {
+      root = root || document.body;
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (n) {
+          var p = n.parentNode;
+          if (p && (p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE')) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      var list = [], n;
+      while ((n = walker.nextNode())) list.push(n);
+      for (var i = 0; i < list.length; i++) applyTextNode(list[i]);
+      if (root.querySelectorAll) {
+        applyAttrs(root);
+        var els = root.querySelectorAll('[placeholder],[title],[aria-label],[alt]');
+        for (var j = 0; j < els.length; j++) applyAttrs(els[j]);
+      }
+      document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang;
+      document.title = trText('下载 OC Theme Studio · 历史版本与更新日志');
+      var mt = document.getElementById('mtNote');
+      if (mt) mt.style.display = lang === 'zh' ? 'none' : 'block';
+      var sel = document.getElementById('langSelect');
+      if (sel && sel.value !== lang) sel.value = lang;
+    } finally {
+      applying = false;
+    }
+  }
+
+  window.setLang = function (l) {
+    if (l !== 'zh' && !DICT[l]) l = 'zh';
+    lang = l;
+    try { localStorage.setItem('oc_lang', l); } catch (e) {}
+    translating = false;
+    applyI18n();
+    translateNotes();
+  };
+
+  /* ---------- 版本说明：分段送模型翻译 ---------- */
+  // /api/translate 每条最多 400 字符，长说明按行切块后拼回，避免被截断。
+  function chunkText(s, max) {
+    var out = [], buf = '', lines = String(s).split('\n');
+    for (var i = 0; i < lines.length; i++) {
+      var add = (i > 0 ? '\n' : '') + lines[i];
+      if (buf && (buf + add).length > max) { out.push(buf); buf = lines[i]; }
+      else buf += add;
+      while (buf.length > max) { out.push(buf.slice(0, max)); buf = buf.slice(max); }
+    }
+    if (buf) out.push(buf);
+    return out;
+  }
+
+  var notesCache = [];   // 当前渲染出的版本说明原文（中文）
+  // 分批串行：一次性把十几条长说明发给模型会超过网关超时（实测 504），
+  // 每批 6 段，回来一批就刷新一次，用户能看到译文逐条出现。
+  var TRANSLATE_BATCH = 6;
+
+  function translateNotes() {
+    if (lang === 'zh' || translating) return;
+    var L = lang;
+    var jobs = [];
+    for (var i = 0; i < notesCache.length; i++) {
+      var raw = notesCache[i];
+      if (!raw || DYN[L][raw] != null || attempted[L][raw]) continue;
+      if (retryAt[L][raw] && Date.now() < retryAt[L][raw]) continue;
+      attempted[L][raw] = 1;
+      jobs.push({ raw: raw, chunks: chunkText(raw, 360), got: [], done: false });
+    }
+    if (!jobs.length) return;
+
+    var tasks = [];
+    jobs.forEach(function (j, ji) {
+      j.chunks.forEach(function (c, ci) { tasks.push({ ji: ji, ci: ci, text: c }); });
+    });
+
+    translating = true;
+    var pos = 0;
+
+    function commit() {
+      jobs.forEach(function (j) {
+        if (!j.done && j.got.length === j.chunks.length) {
+          j.done = true;
+          DYN[L][j.raw] = j.got.join('');
+        }
+      });
+    }
+
+    function nextBatch() {
+      if (L !== lang) { translating = false; return; }
+      if (pos >= tasks.length) {
+        commit();
+        translating = false;
+        applyI18n();
+        return;
+      }
+      var slice = tasks.slice(pos, pos + TRANSLATE_BATCH);
+      pos += slice.length;
+      fetch('/api/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ texts: slice.map(function (t) { return t.text; }), target: L })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (d) {
+        if (!d || !d.ok || !Array.isArray(d.translations)) throw new Error('translate failed');
+        slice.forEach(function (t, k) {
+          var v = d.translations[k];
+          jobs[t.ji].got[t.ci] = (v && v !== t.text) ? v : t.text;
+        });
+      }).catch(function () {
+        // 这一批失败（模型不可用 / 网关超时）：清标记并冷却 60 秒，
+        // 冷却后用户切回该语言还会再试一次。
+        slice.forEach(function (t) {
+          delete attempted[L][jobs[t.ji].raw];
+          retryAt[L][jobs[t.ji].raw] = Date.now() + 60000;
+        });
+      }).finally(function () {
+        commit();
+        if (L === lang) applyI18n();
+        setTimeout(nextBatch, 120);
+      });
+    }
+
+    nextBatch();
+  }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -336,7 +634,7 @@
           ? '<div class="sha"><span>SHA-256</span><code>' + esc(it.sha256) + '</code></div>'
           : '') +
       '</div>' +
-      '<div><a class="btn" href="' + esc(it.url) + '" download>⤓ 下载 ' + esc(fmtSize(it.size)) + '</a></div>';
+      '<div><a class="btn" href="' + esc(it.url) + '" download>⤓ <span>下载</span> <span class="sz">' + esc(fmtSize(it.size)) + '</span></a></div>';
   }
 
   function renderTimeline(items) {
@@ -376,7 +674,7 @@
           '<td class="num">' + esc(fmtDate(it.publishedAt)) + '</td>' +
           '<td class="num">' + esc(fmtSize(it.size)) + '</td>' +
           '<td class="act"><a class="dl-link' + (it.latest ? ' latest' : '') +
-            '" href="' + esc(it.url) + '" download>⤓ 下载</a></td>' +
+            '" href="' + esc(it.url) + '" download>⤓ <span>下载</span></a></td>' +
         '</tr>';
       }).join('') +
       '</tbody></table>';
@@ -393,14 +691,32 @@
         renderLatest(d && d.latest ? d.latest : (items[0] || null));
         renderTimeline(items);
         renderHistory(items);
+        // 版本说明是发布者写的中文，收集起来交给 /api/translate
+        notesCache = [];
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].notes) notesCache.push(items[i].notes);
+        }
+        applyI18n();
+        translateNotes();
       })
       .catch(function (e) {
         var msg = '<div class="empty-box">读取版本信息失败：' + esc(e.message) + '</div>';
         document.getElementById('latestCard').innerHTML = msg;
         document.getElementById('timeline').innerHTML = msg;
         document.getElementById('historyWrap').innerHTML = msg;
+        applyI18n();
       });
   }
+
+  var langSel = document.getElementById('langSelect');
+  if (langSel) {
+    langSel.value = lang;
+    langSel.addEventListener('change', function () {
+      window.setLang(langSel.value);
+    });
+  }
+
+  applyI18n();
   load();
 })();
 </script>
