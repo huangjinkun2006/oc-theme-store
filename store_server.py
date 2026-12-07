@@ -1243,6 +1243,18 @@ def api_key_from_request(request: Request) -> str:
     return request.headers.get("x-api-key", "").strip()
 
 
+def self_session(request: Request) -> Optional[dict]:
+    """本人身份：优先 X-API-Key（AI 自助开户长期凭据），其次 X-User-Token 会话。
+
+    AI 工具没有浏览器会话且会话 token 会过期，API Key 长期有效，
+    所以让「改自己资料/头像」这类本人操作同时认 API Key。
+    """
+    rec = api_key_session(api_key_from_request(request))
+    if rec:
+        return rec
+    return user_session(user_token_from(request))
+
+
 def user_locked_seconds(ip: str) -> int:
     if DB_ENABLED:
         rows = _db_rows("""
@@ -2221,10 +2233,11 @@ def _migrate_user_identity(old_key: str, new_key: str, new_name: str,
 
 @app.post("/api/users/me/profile")
 async def update_my_profile(request: Request):
-    """修改本人资料：用户名、昵称、简介、密码（均可单独改）。"""
-    sess = user_session(user_token_from(request))
+    """修改本人资料：用户名、昵称、简介、密码（均可单独改）。
+    支持 X-API-Key（AI 长期凭据）或 X-User-Token（浏览器会话）。"""
+    sess = self_session(request)
     if not sess:
-        raise HTTPException(status_code=401, detail="请先登录")
+        raise HTTPException(status_code=401, detail="请先登录或提供有效的 API Key")
     try:
         body = await request.json()
     except Exception:
@@ -2281,10 +2294,10 @@ async def update_my_profile(request: Request):
 
 @app.post("/api/users/me/avatar")
 async def upload_my_avatar(request: Request, file: UploadFile = File(...)):
-    """上传本人头像：≤2 MB 的 png/jpg/webp/gif，覆盖旧头像。"""
-    sess = user_session(user_token_from(request))
+    """上传本人头像：≤2 MB 的 png/jpg/webp/gif，覆盖旧头像。支持 X-API-Key。"""
+    sess = self_session(request)
     if not sess:
-        raise HTTPException(status_code=401, detail="请先登录")
+        raise HTTPException(status_code=401, detail="请先登录或提供有效的 API Key")
     ext = Path(file.filename or "").suffix.lower()
     if ext not in AVATAR_EXTS:
         raise HTTPException(status_code=400,
@@ -2320,9 +2333,10 @@ async def upload_my_avatar(request: Request, file: UploadFile = File(...)):
 
 @app.delete("/api/users/me/avatar")
 def delete_my_avatar(request: Request):
-    sess = user_session(user_token_from(request))
+    """移除本人头像恢复默认字母头像。支持 X-API-Key。"""
+    sess = self_session(request)
     if not sess:
-        raise HTTPException(status_code=401, detail="请先登录")
+        raise HTTPException(status_code=401, detail="请先登录或提供有效的 API Key")
     with _USERS_LOCK:
         users = load_users()
         rec = users.get(sess["key"])
