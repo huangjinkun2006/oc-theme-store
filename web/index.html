@@ -7,12 +7,24 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/static/favicon-180.png">
 <title>OC Theme Studio · 主题商店</title>
 <script>
-/* 站点主题：在 CSS 之前应用，避免刷新闪白 */
+/* 站点主题 + 布局框架：在 CSS 之前应用，避免刷新闪白/闪布局 */
 (function(){
+  var LAYOUTS={auto:1,standard:1,mobile:1};
+  function mzFor(l){
+    if(l==='mobile') return true;
+    if(l==='standard') return false;
+    return (window.innerWidth||document.documentElement.clientWidth||0)<=700;
+  }
   try{
     var t=localStorage.getItem('oc_site_theme')||'default';
     document.documentElement.setAttribute('data-theme',t);
   }catch(e){document.documentElement.setAttribute('data-theme','default');}
+  var l='auto';
+  try{ l=localStorage.getItem('oc_site_layout')||'auto'; }catch(e){}
+  if(!LAYOUTS[l]) l='auto';
+  document.documentElement.setAttribute('data-layout',l);
+  if(mzFor(l)) document.documentElement.classList.add('mz');
+  else document.documentElement.classList.remove('mz');
 })();
 </script>
 <style>
@@ -407,14 +419,14 @@
   .author-link{color:var(--accent);cursor:pointer;font-weight:650}
   .author-link:hover{text-decoration:underline}
   .author-name.link{border:0;background:none;padding:0;cursor:pointer;text-align:left}
-  @media(max-width:700px){
-    .profile-hero{padding:18px;gap:12px}
-    .profile-avatar{width:52px;height:52px;border-radius:14px;font-size:20px}
-    .profile-id h2{font-size:17px}
-    .profile-stats{grid-template-columns:repeat(3,1fr);gap:6px}
-    .profile-comment{padding:10px}
-    .pc-thumb{width:64px;height:42px}
-  }
+  /* mz：等价于原 max-width:700px 媒体查询，改由 html.mz 类驱动（真实窄屏 / 手动选「移动端框架」都会加该类） */
+    html.mz .profile-hero{padding:18px;gap:12px}
+    html.mz .profile-avatar{width:52px;height:52px;border-radius:14px;font-size:20px}
+    html.mz .profile-id h2{font-size:17px}
+    html.mz .profile-stats{grid-template-columns:repeat(3,1fr);gap:6px}
+    html.mz .profile-comment{padding:10px}
+    html.mz .pc-thumb{width:64px;height:42px}
+  
 
   /* weekly featured */
   .weekly{margin:22px 0 0}
@@ -476,13 +488,13 @@
   .hero-dot{width:8px;height:8px;border:0;border-radius:999px;background:rgba(255,255,255,.42);cursor:pointer;
     padding:0;transition:.2s}
   .hero-dot.on{width:22px;background:#fff}
-  @media(max-width:700px){
-    .hero{height:210px;margin-top:16px;border-radius:13px}
-    .hero-desc{display:none}
-    .hero-title{margin:8px 0 10px}
-    .hero-cta{margin-top:10px;padding:8px 13px}
-    .hero-arrow{width:32px;height:32px;font-size:18px}
-  }
+  /* mz：等价于原 max-width:700px 媒体查询，改由 html.mz 类驱动（真实窄屏 / 手动选「移动端框架」都会加该类） */
+    html.mz .hero{height:210px;margin-top:16px;border-radius:13px}
+    html.mz .hero-desc{display:none}
+    html.mz .hero-title{margin:8px 0 10px}
+    html.mz .hero-cta{margin-top:10px;padding:8px 13px}
+    html.mz .hero-arrow{width:32px;height:32px;font-size:18px}
+  
 
   /* ============ 官网升级（2026-12-03，16:50 去营销化改版）============ */
   /* 数据统计：无图标、无彩色，纯数字 */
@@ -491,7 +503,7 @@
     display:flex;align-items:baseline;gap:8px}
   .stat .v{font-size:20px;font-weight:750;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--text)}
   .stat .k{font-size:11.5px;color:var(--muted)}
-  @media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr);gap:16px}}
+  /* mz：等价于原 max-width:700px 媒体查询，改由 html.mz 类驱动（真实窄屏 / 手动选「移动端框架」都会加该类） */.stats{grid-template-columns:repeat(2,1fr);gap:16px}
 
   /* 区块通用标题 */
   .sec-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:34px 0 16px;flex-wrap:wrap}
@@ -517,16 +529,16 @@
     padding:9px 16px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
   .app-dl:hover{border-color:var(--accent);background:var(--accent-soft)}
   .app-ver{display:none}
-  @media(max-width:700px){
-    .app-cta{grid-template-columns:52px minmax(0,1fr);gap:12px;padding:14px}
-    .app-cta .app-icon{width:52px;height:52px;border-radius:11px}
-    .app-cta .app-info h3{font-size:13px;margin-bottom:3px}
-    .app-cta .app-info p{font-size:11px;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  /* mz：等价于原 max-width:700px 媒体查询，改由 html.mz 类驱动（真实窄屏 / 手动选「移动端框架」都会加该类） */
+    html.mz .app-cta{grid-template-columns:52px minmax(0,1fr);gap:12px;padding:14px}
+    html.mz .app-cta .app-icon{width:52px;height:52px;border-radius:11px}
+    html.mz .app-cta .app-info h3{font-size:13px;margin-bottom:3px}
+    html.mz .app-cta .app-info p{font-size:11px;-webkit-line-clamp:2;-webkit-box-orient:vertical;
       display:-webkit-box;overflow:hidden}
-    .app-cta .app-meta{margin-top:5px;font-size:10px;gap:8px}
-    .app-cta .app-act{grid-column:1/-1;margin-top:2px}
-    .app-dl{padding:8px;font-size:11.5px}
-  }
+    html.mz .app-cta .app-meta{margin-top:5px;font-size:10px;gap:8px}
+    html.mz .app-cta .app-act{grid-column:1/-1;margin-top:2px}
+    html.mz .app-dl{padding:8px;font-size:11.5px}
+  
 
   /* 功能：编号代替花哨图标 */
   .features{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
@@ -560,138 +572,138 @@
   /* ============ 移动端（参考小米主题商店的布局，不套营销皮）============ */
   .mobile-tabbar{display:none}
 
-  @media(max-width:700px){
+  /* mz：等价于原 max-width:700px 媒体查询，改由 html.mz 类驱动（真实窄屏 / 手动选「移动端框架」都会加该类） */
     /* 底部导航常驻，内容留出空间 */
-    body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
-    .wrap{padding-bottom:28px}
+    html.mz body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+    html.mz .wrap{padding-bottom:28px}
 
     /* 顶部：压缩 header，去掉备案地址栏的移动版拥挤 */
-    header .wrap{padding-top:14px;padding-bottom:14px}
-    h1{font-size:16px}
-    .brand img.logo{width:34px;height:34px;border-radius:9px}
-    .sub{font-size:11px;line-height:1.5}
-    .head-actions{gap:6px}
-    .user-btn,.admin-btn{padding:7px 11px!important;font-size:11.5px!important}
+    html.mz header .wrap{padding-top:14px;padding-bottom:14px}
+    html.mz h1{font-size:16px}
+    html.mz .brand img.logo{width:34px;height:34px;border-radius:9px}
+    html.mz .sub{font-size:11px;line-height:1.5}
+    html.mz .head-actions{gap:6px}
+    html.mz .user-btn,.admin-btn{padding:7px 11px!important;font-size:11.5px!important}
 
     /* 地址栏：移动版折成一行，按钮只留图标 */
-    .bar{margin-top:12px;padding:7px 10px;gap:6px}
-    .bar .lbl{display:none}
-    .bar code{font-size:10.5px;min-width:0}
-    .bar button{padding:5px 8px;font-size:11px}
+    html.mz .bar{margin-top:12px;padding:7px 10px;gap:6px}
+    html.mz .bar .lbl{display:none}
+    html.mz .bar code{font-size:10.5px;min-width:0}
+    html.mz .bar button{padding:5px 8px;font-size:11px}
 
     /* hero：更高、文案靠下；加深遮罩保证花哨主题图上文字仍可读 */
-    .hero{height:230px!important;border-radius:12px!important}
-    .hero-shade{background:linear-gradient(0deg,rgba(8,14,28,.92) 0%,rgba(8,14,28,.6) 42%,rgba(8,14,28,.15) 100%)!important}
-    .hero-copy{left:20px!important;right:20px!important;bottom:24px!important}
-    .hero-title{font-size:18px!important;line-height:1.35!important}
-    .hero-cta{padding:8px 13px!important;font-size:11.5px!important}
-    .hero-arrow{width:28px;height:28px;font-size:16px!important}
+    html.mz .hero{height:230px!important;border-radius:12px!important}
+    html.mz .hero-shade{background:linear-gradient(0deg,rgba(8,14,28,.92) 0%,rgba(8,14,28,.6) 42%,rgba(8,14,28,.15) 100%)!important}
+    html.mz .hero-copy{left:20px!important;right:20px!important;bottom:24px!important}
+    html.mz .hero-title{font-size:18px!important;line-height:1.35!important}
+    html.mz .hero-cta{padding:8px 13px!important;font-size:11.5px!important}
+    html.mz .hero-arrow{width:28px;height:28px;font-size:16px!important}
 
     /* 统计：一行四个 */
-    .stats{gap:0!important;grid-template-columns:repeat(4,1fr)!important;margin-top:16px}
-    .stat{border-left:0!important;border-right:1px solid var(--line)!important;padding:0 6px!important;
+    html.mz .stats{gap:0!important;grid-template-columns:repeat(4,1fr)!important;margin-top:16px}
+    html.mz .stat{border-left:0!important;border-right:1px solid var(--line)!important;padding:0 6px!important;
       flex-direction:column;gap:2px;align-items:flex-start}
-    .stat:last-child{border-right:0}
-    .stat .v{font-size:17px}
-    .stat .k{font-size:10px}
+    html.mz .stat:last-child{border-right:0}
+    html.mz .stat .v{font-size:17px}
+    html.mz .stat .k{font-size:10px}
 
     /* 搜索 + 分类 一起吸顶（sticky 只对直接容器生效，故包一层共同容器） */
-    .sticky-head{position:sticky;top:0;z-index:20;margin:14px -24px 0;padding:0 24px 8px;
+    html.mz .sticky-head{position:sticky;top:0;z-index:20;margin:14px -24px 0;padding:0 24px 8px;
       background:rgba(244,246,250,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-    .toolbar{margin:0;padding:10px 0 0;background:none;border:0}
-    .search{padding:10px 12px}
-    .result-info{font-size:11px}
+    html.mz .toolbar{margin:0;padding:10px 0 0;background:none;border:0}
+    html.mz .search{padding:10px 12px}
+    html.mz .result-info{font-size:11px}
 
     /* 分类：横滑图标入口（小米主题商店风格） */
-    .cats{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;
+    html.mz .cats{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;
       margin:12px 0 0;padding:0;gap:10px;scrollbar-width:none}
-    .cats::-webkit-scrollbar{display:none}
-    .cat{flex:0 0 auto;border-radius:10px;padding:9px 13px;font-size:12px;
+    html.mz .cats::-webkit-scrollbar{display:none}
+    html.mz .cat{flex:0 0 auto;border-radius:10px;padding:9px 13px;font-size:12px;
       display:flex;align-items:center;gap:6px}
-    .cat .n{font-size:10px;margin-left:0;background:rgba(0,0,0,.05);border-radius:8px;padding:1px 6px}
-    .cat.on .n{background:rgba(255,255,255,.22)}
+    html.mz .cat .n{font-size:10px;margin-left:0;background:rgba(0,0,0,.05);border-radius:8px;padding:1px 6px}
+    html.mz .cat.on .n{background:rgba(255,255,255,.22)}
 
     /* 手机主栏强制收缩：1fr 的 auto 最小值会被内容撑破，改用 minmax(0,1fr) */
-    .cols{grid-template-columns:minmax(0,1fr)!important}
+    html.mz .cols{grid-template-columns:minmax(0,1fr)!important}
 
     /* 主题卡片：双列网格（小米主题商店风格） */
-    .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
-    .card .thumb{aspect-ratio:16/10}
-    .card .body{padding:9px 10px 10px;gap:5px}
-    .card .name{font-size:12.5px;-webkit-line-clamp:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .card .meta{font-size:10px;gap:5px}
-    .card .cat-badge{font-size:9px;padding:1px 5px}
-    .card .author-av{width:15px;height:15px;font-size:8px;border-radius:5px}
-    .card .desc{display:none}
-    .card .tags{display:none}
-    .card .row{margin-top:0;padding-top:7px;gap:4px}
-    .card .row .meta{font-size:9.5px}
-    .card .dl{font-size:10px;padding:5px 9px;border-radius:6px}
+    html.mz .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+    html.mz .card .thumb{aspect-ratio:16/10}
+    html.mz .card .body{padding:9px 10px 10px;gap:5px}
+    html.mz .card .name{font-size:12.5px;-webkit-line-clamp:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    html.mz .card .meta{font-size:10px;gap:5px}
+    html.mz .card .cat-badge{font-size:9px;padding:1px 5px}
+    html.mz .card .author-av{width:15px;height:15px;font-size:8px;border-radius:5px}
+    html.mz .card .desc{display:none}
+    html.mz .card .tags{display:none}
+    html.mz .card .row{margin-top:0;padding-top:7px;gap:4px}
+    html.mz .card .row .meta{font-size:9.5px}
+    html.mz .card .dl{font-size:10px;padding:5px 9px;border-radius:6px}
 
     /* 每周精选：双列（与前两个 :has 规则数量一致，自动适配） */
-    .weekly-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
-    .weekly-thumb{aspect-ratio:16/10}
-    .weekly-body{padding:9px 10px 10px;gap:4px}
-    .weekly-name{font-size:12.5px}
-    .weekly-meta{font-size:10px;gap:5px}
-    .weekly-desc{display:none}
+    html.mz .weekly-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+    html.mz .weekly-thumb{aspect-ratio:16/10}
+    html.mz .weekly-body{padding:9px 10px 10px;gap:4px}
+    html.mz .weekly-name{font-size:12.5px}
+    html.mz .weekly-meta{font-size:10px;gap:5px}
+    html.mz .weekly-desc{display:none}
 
     /* 功能：两列 */
-    .features{grid-template-columns:repeat(2,1fr)!important;gap:16px}
-    .feature{padding-top:10px}
-    .feature .fn{font-size:9.5px;margin-bottom:6px}
-    .feature h4{font-size:12px}
-    .feature p{font-size:10.5px;line-height:1.55}
-    .sec-head{margin:28px 0 12px}
-    .sec-head h2{font-size:15px}
-    .sec-head .desc{font-size:11px}
+    html.mz .features{grid-template-columns:repeat(2,1fr)!important;gap:16px}
+    html.mz .feature{padding-top:10px}
+    html.mz .feature .fn{font-size:9.5px;margin-bottom:6px}
+    html.mz .feature h4{font-size:12px}
+    html.mz .feature p{font-size:10.5px;line-height:1.55}
+    html.mz .sec-head{margin:28px 0 12px}
+    html.mz .sec-head h2{font-size:15px}
+    html.mz .sec-head .desc{font-size:11px}
 
     /* 底部 Tab 栏 */
-    .mobile-tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;
+    html.mz .mobile-tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;
       height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
       background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(22,35,60,.06)}
-    .mobile-tabbar button{background:none;border:0;color:var(--muted);display:flex;flex-direction:column;
+    html.mz .mobile-tabbar button{background:none;border:0;color:var(--muted);display:flex;flex-direction:column;
       align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:600;cursor:pointer;padding:4px 0}
-    .mobile-tabbar button .ti{font-size:17px;line-height:1.1}
-    .mobile-tabbar button.on{color:var(--accent)}
+    html.mz .mobile-tabbar button .ti{font-size:17px;line-height:1.1}
+    html.mz .mobile-tabbar button.on{color:var(--accent)}
 
     /* ===== 四个 Tab 独立分页 ===== */
     /* 默认（首页）：全部营销区 + 主题列表可见；上传/个人页由 JS 控制 */
     /* 分类页：隐藏营销区，只留主题列表 + 分类横滑 */
-    body[data-page="cat"] #hero,
-    body[data-page="cat"] #stats,
-    body[data-page="cat"] .sec-head,
-    body[data-page="cat"] .app-cta,
-    body[data-page="cat"] #weekly,
-    body[data-page="cat"] .features{display:none!important}
-    body[data-page="cat"] .sticky-head{margin-top:16px}
-    body[data-page="cat"] #uploadAside{display:none!important}
+    html.mz body[data-page="cat"] #hero,
+    html.mz body[data-page="cat"] #stats,
+    html.mz body[data-page="cat"] .sec-head,
+    html.mz body[data-page="cat"] .app-cta,
+    html.mz body[data-page="cat"] #weekly,
+    html.mz body[data-page="cat"] .features{display:none!important}
+    html.mz body[data-page="cat"] .sticky-head{margin-top:16px}
+    html.mz body[data-page="cat"] #uploadAside{display:none!important}
 
     /* 上传页：隐藏营销区与主题列表，上传面板独占 */
-    body[data-page="up"] #hero,
-    body[data-page="up"] #stats,
-    body[data-page="up"] .sec-head,
-    body[data-page="up"] .app-cta,
-    body[data-page="up"] #weekly,
-    body[data-page="up"] .features,
-    body[data-page="up"] #mainCols > section{display:none!important}
-    body[data-page="up"] #mainCols{gap:0}
-    body[data-page="up"] #uploadAside{display:block!important;width:100%}
-    body[data-page="up"] #uploadAside.collapsed{display:none!important}
-    body[data-page="up"] #uploadAside .panel-toggle{display:none!important}
+    html.mz body[data-page="up"] #hero,
+    html.mz body[data-page="up"] #stats,
+    html.mz body[data-page="up"] .sec-head,
+    html.mz body[data-page="up"] .app-cta,
+    html.mz body[data-page="up"] #weekly,
+    html.mz body[data-page="up"] .features,
+    html.mz body[data-page="up"] #mainCols > section{display:none!important}
+    html.mz body[data-page="up"] #mainCols{gap:0}
+    html.mz body[data-page="up"] #uploadAside{display:block!important;width:100%}
+    html.mz body[data-page="up"] #uploadAside.collapsed{display:none!important}
+    html.mz body[data-page="up"] #uploadAside .panel-toggle{display:none!important}
 
     /* 我的页：隐藏全部商店内容，只留个人主页 */
-    body[data-page="me"] #hero,
-    body[data-page="me"] #stats,
-    body[data-page="me"] .sec-head,
-    body[data-page="me"] .app-cta,
-    body[data-page="me"] #weekly,
-    body[data-page="me"] .features,
-    body[data-page="me"] #mainCols{display:none!important}
-    body[data-page="me"] .foot{display:none}
+    html.mz body[data-page="me"] #hero,
+    html.mz body[data-page="me"] #stats,
+    html.mz body[data-page="me"] .sec-head,
+    html.mz body[data-page="me"] .app-cta,
+    html.mz body[data-page="me"] #weekly,
+    html.mz body[data-page="me"] .features,
+    html.mz body[data-page="me"] #mainCols{display:none!important}
+    html.mz body[data-page="me"] .foot{display:none}
     /* 个人主页显隐完全交给 showProfileView/closeProfileView 的内联 display，
        保证从任意页点作者头像都能正常打开，不在 CSS 里强制 */
-  }
+  
 
 
     /* ===== 多语言切换（2026-12-06）===== */
@@ -1008,9 +1020,121 @@
   html[data-theme="classic"] .stat{border-left-color:#1a1a1a;border-left-width:3px}
   html[data-theme="classic"] .weekly-star{border-radius:0;border:2px solid #1a1a1a}
   html[data-theme="classic"] .lang-select,
-  html[data-theme="classic"] .theme-select{
+  html[data-theme="classic"] .theme-select,
+  html[data-theme="classic"] .layout-select{
     border-radius:0;border:2px solid #1a1a1a;background:#f4f4ee;
   }
+
+  /* ============================================================
+     布局框架（2026-12-07）
+     与配色主题正交：data-layout 控制骨架，data-theme 控制配色。
+       auto     = 现有响应式（窄屏自动 mz）
+       standard = 标准网站框架：左侧导航 + 主内容 + 右侧栏
+       mobile   = 移动端框架：单列卡片流 + 底部 Tab（html.mz）
+     ============================================================ */
+
+  /* 骨架默认不占位：.std-main 用 display:contents 完全透明，
+     非 standard 布局下 DOM 结构与改造前一致，老 CSS 全部照旧生效。 */
+  .std-nav,.std-rail{display:none}
+  .std-main{display:contents}
+
+  /* ---------- 标准网站框架 ---------- */
+  html[data-layout="standard"] body > .wrap{
+    max-width:1460px;display:grid;
+    grid-template-columns:196px minmax(0,1fr) 252px;
+    gap:24px;align-items:start;padding-top:20px;
+  }
+  html[data-layout="standard"] .std-main{display:block;grid-column:2;grid-row:1;min-width:0}
+  html[data-layout="standard"] .std-nav{
+    display:block;grid-column:1;grid-row:1;position:sticky;top:16px;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:14px 12px;box-shadow:var(--shadow)
+  }
+  html[data-layout="standard"] .std-rail{
+    display:block;grid-column:3;grid-row:1;position:sticky;top:16px;
+    display:flex;flex-direction:column;gap:14px
+  }
+  html[data-layout="standard"] body > .wrap > .foot{grid-column:1/-1}
+
+  /* 左导航条目 */
+  .std-nav .sn-title{font:700 10px var(--mono);letter-spacing:1.2px;color:var(--muted);
+    text-transform:uppercase;padding:4px 10px 8px}
+  .std-nav a,.std-nav button.sn-item{
+    display:flex;align-items:center;gap:9px;width:100%;box-sizing:border-box;
+    padding:9px 10px;border:0;background:none;border-radius:9px;cursor:pointer;
+    font-size:13px;font-weight:650;color:var(--text);text-decoration:none;text-align:left;
+    font-family:inherit;line-height:1.3
+  }
+  .std-nav a:hover,.std-nav button.sn-item:hover{background:var(--accent-soft);color:var(--accent)}
+  .std-nav .sn-item .si{width:18px;text-align:center;font-size:14px;opacity:.9}
+  .std-nav .sn-item.on{background:var(--accent-soft);color:var(--accent)}
+  .std-nav .sn-sep{height:1px;background:var(--line);margin:9px 8px}
+  .std-nav .sn-foot{font-size:10.5px;color:var(--muted);padding:8px 10px 2px;line-height:1.6}
+
+  /* 右栏卡片 */
+  .std-rail .rc{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:14px;box-shadow:var(--shadow)}
+  .std-rail .rc h4{font-size:11px;font-weight:750;letter-spacing:.4px;color:var(--muted);
+    margin:0 0 10px;text-transform:uppercase;font-family:var(--mono)}
+  .std-rail .rc .rc-btn{
+    display:flex;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;
+    padding:9px 10px;margin-bottom:8px;border:1px solid var(--line2);border-radius:9px;
+    background:var(--surface2);color:var(--text);font-size:12.5px;font-weight:700;
+    cursor:pointer;font-family:inherit;text-decoration:none
+  }
+  .std-rail .rc .rc-btn:last-child{margin-bottom:0}
+  .std-rail .rc .rc-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .std-rail .rc .rc-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .std-rail .rc .rc-btn.primary:hover{filter:brightness(1.06);color:#fff}
+  .std-rail .rc .rc-list{display:flex;flex-direction:column;gap:2px}
+  .std-rail .rc .rc-cat{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:7px 8px;border:0;background:none;border-radius:8px;cursor:pointer;
+    font-size:12.5px;font-weight:600;color:var(--text);text-align:left;font-family:inherit;width:100%
+  }
+  .std-rail .rc .rc-cat:hover{background:var(--accent-soft);color:var(--accent)}
+  .std-rail .rc .rc-cat .n{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .std-rail .rc p.rc-note{font-size:11.5px;color:var(--muted);line-height:1.75;margin:0}
+  .std-rail .rc code.rc-code{display:block;margin-top:8px;padding:8px 9px;border-radius:8px;
+    background:var(--surface2);border:1px solid var(--line);font:600 11px var(--mono);
+    color:var(--text);word-break:break-all}
+
+  /* 标准框架下主内容列宽收窄：把上传侧栏压薄一点 */
+  html[data-layout="standard"] .cols{grid-template-columns:minmax(0,1fr) 300px;gap:20px}
+  /* 上传面板收起时别白占一列，让主题列表吃满主栏 */
+  html[data-layout="standard"] .cols:has(> aside.collapsed){grid-template-columns:minmax(0,1fr)}
+  html[data-layout="standard"] .cols:has(> aside.collapsed) .panel-toggle{display:flex}
+  html[data-layout="standard"] .hero{height:250px}
+
+  /* 窄屏下标准框架降级为单列（手机不该出现三栏） */
+  @media(max-width:1100px){
+    html[data-layout="standard"] body > .wrap{grid-template-columns:minmax(0,1fr)}
+    html[data-layout="standard"] .std-nav,
+    html[data-layout="standard"] .std-rail{display:none}
+    html[data-layout="standard"] .std-main{grid-column:1}
+    html[data-layout="standard"] .cols{grid-template-columns:minmax(0,1fr) 330px}
+  }
+  @media(max-width:760px){
+    html[data-layout="standard"] .cols{grid-template-columns:minmax(0,1fr)}
+  }
+
+  /* ---------- 移动端框架（在桌面宽度下也按手机竖屏呈现） ---------- */
+  html[data-layout="mobile"] header .wrap,
+  html[data-layout="mobile"] body > .wrap{max-width:560px}
+  html[data-layout="mobile"] .mobile-tabbar{max-width:560px;margin:0 auto}
+
+  /* ---------- 布局选择器外观（复用语言选择器） ---------- */
+  /* 全局 select{width:100%} 是给表单用的，头部的下拉不能吃满整行 */
+  .head-actions select{width:auto;flex:0 0 auto;max-width:190px}
+  .layout-select{appearance:none;-webkit-appearance:none;background:var(--surface);
+    border:1px solid var(--line);color:var(--text);border-radius:9px;
+    padding:7px 26px 7px 10px;font-size:12px;font-weight:600;cursor:pointer;
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
+                     linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+  .layout-select:hover{border-color:var(--accent)}
+  @media (max-width:640px){ .layout-select{padding:6px 22px 6px 8px;font-size:11px} }
 
 </style>
 </head>
@@ -1029,6 +1153,11 @@
           <option value="minecraft">⛏ 我的世界</option>
           <option value="macos">🍎 macOS</option>
           <option value="classic">💾 麦金塔</option>
+        </select>
+        <select class="layout-select" id="layoutSelect" onchange="setSiteLayout(this.value)" aria-label="布局框架">
+          <option value="auto">📐 自适应布局</option>
+          <option value="standard">🖥 标准网站框架</option>
+          <option value="mobile">📱 移动端框架</option>
         </select>
         <select class="lang-select" id="langSelect" onchange="setLang(this.value)" aria-label="Language">
           <option value="zh">中文</option>
@@ -1049,6 +1178,22 @@
 </header>
 
 <div class="wrap">
+  <!-- 标准网站框架：左侧导航（仅在 data-layout="standard" 显示） -->
+  <nav class="std-nav" id="stdNav" aria-label="站点导航">
+    <div class="sn-title">Navigation</div>
+    <button type="button" class="sn-item on" data-nav="store" onclick="stdNavGo('store')"><span class="si">▦</span>主题商店</button>
+    <button type="button" class="sn-item" data-nav="weekly" onclick="stdNavGo('weekly')"><span class="si">★</span>每周精选</button>
+    <button type="button" class="sn-item" data-nav="desktop" onclick="stdNavGo('desktop')"><span class="si">⤓</span>桌面版 App</button>
+    <button type="button" class="sn-item" data-nav="features" onclick="stdNavGo('features')"><span class="si">✦</span>功能</button>
+    <div class="sn-sep"></div>
+    <button type="button" class="sn-item" data-nav="upload" onclick="stdNavGo('upload')"><span class="si">⇧</span>上传主题</button>
+    <button type="button" class="sn-item" data-nav="me" onclick="stdNavGo('me')"><span class="si">◎</span>我的主页</button>
+    <div class="sn-sep"></div>
+    <button type="button" class="sn-item" onclick="copyBase(this)"><span class="si">⧉</span>复制服务器地址</button>
+    <div class="sn-foot">OC Theme Studio<br>OpenCore 主题分享站</div>
+  </nav>
+
+  <div class="std-main" id="stdMain">
   <!-- 首页精选主题轮播 -->
   <div class="hero" id="hero" aria-label="精选主题轮播">
     <div class="hero-track" id="heroTrack">
@@ -1234,6 +1379,27 @@
       </div>
     </aside>
   </div>
+
+  </div><!-- /.std-main -->
+
+  <!-- 标准网站框架：右侧栏（仅在 data-layout="standard" 显示） -->
+  <aside class="std-rail" id="stdRail" aria-label="快捷操作">
+    <div class="rc">
+      <h4>Quick Actions</h4>
+      <a class="rc-btn primary" href="/api/app/release/download" download>⤓ 下载 macOS 版</a>
+      <button type="button" class="rc-btn" onclick="stdNavGo('upload')">⇧ 上传主题</button>
+      <button type="button" class="rc-btn" onclick="copyBase(this)">⧉ 复制服务器地址</button>
+    </div>
+    <div class="rc">
+      <h4>Categories</h4>
+      <div class="rc-list" id="stdRailCats"></div>
+    </div>
+    <div class="rc">
+      <h4>Server</h4>
+      <p class="rc-note">在 macOS 版 App 的「主题商店」窗口填入该地址，即可浏览并一键应用主题。</p>
+      <code class="rc-code" id="stdRailBase">—</code>
+    </div>
+  </aside>
 
   <div class="foot">
     在 macOS 版 <b>OC Theme Studio</b> 的「主题商店」窗口地址栏填入上方地址，即可按分类浏览、下载并一键应用主题。<br>
@@ -1455,12 +1621,13 @@
 const base = location.origin;
 document.getElementById('base').textContent = base;
 function copyBase(btn){
-  navigator.clipboard.writeText(base).then(()=>{
-    btn.textContent='已复制'; setTimeout(()=>btn.textContent='复制地址',1400);
-  }).catch(()=>{
+  const label = btn.dataset.origLabel || btn.textContent;
+  btn.dataset.origLabel = label;
+  const done = () => { btn.textContent='已复制'; setTimeout(()=>{ btn.textContent=label; },1400); };
+  navigator.clipboard.writeText(base).then(done).catch(()=>{
     const ta=document.createElement('textarea'); ta.value=base;
     document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-    btn.textContent='已复制'; setTimeout(()=>btn.textContent='复制地址',1400);
+    done();
   });
 }
 function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
@@ -1814,6 +1981,7 @@ function renderCats(){
   box.querySelectorAll('.cat').forEach(b=>b.addEventListener('click',()=>{
     activeCat=b.dataset.cat; renderCats(); load();
   }));
+  if(typeof renderRailCats==='function') renderRailCats();
 }
 async function loadCategories(){
   try{
@@ -3163,6 +3331,17 @@ window.addEventListener('hashchange',function(){
       "已完成": "Done",
       "失败": "Failed",
       "成功": "Done",
+      "📐 自适应布局": "📐 Responsive",
+      "🖥 标准网站框架": "🖥 Standard Site",
+      "📱 移动端框架": "📱 Mobile App",
+      "已切换布局框架": "Layout switched",
+      "桌面版 App": "Desktop App",
+      "复制服务器地址": "Copy server address",
+      "⤓ 下载 macOS 版": "⤓ Download for macOS",
+      "⇧ 上传主题": "⇧ Upload theme",
+      "⧉ 复制服务器地址": "⧉ Copy server address",
+      "在 macOS 版 App 的「主题商店」窗口填入该地址，即可浏览并一键应用主题。": "Paste this address into the Theme Store window of the macOS app to browse and apply themes in one click.",
+      "OpenCore 主题分享站": "OpenCore theme sharing site",
       "🤖 AI 上传 / 下载": "🤖 AI upload key",
       "登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能直接调用上传接口发布主题，无需在网页里手动填表。主题会自动记在你名下。": "Sign in to generate a key, then hand it to an AI tool such as WorkBuddy. The AI can call the upload API directly without filling in the web form, and themes are credited to your account.",
       "要先 登录账号 才能管理密钥。": "Sign in to manage keys.",
@@ -3349,6 +3528,17 @@ window.addEventListener('hashchange',function(){
       "已完成": "完了",
       "失败": "失敗",
       "成功": "完了",
+      "📐 自适应布局": "📐 レスポンシブ",
+      "🖥 标准网站框架": "🖥 標準サイト",
+      "📱 移动端框架": "📱 モバイル",
+      "已切换布局框架": "レイアウトを切り替えました",
+      "桌面版 App": "デスクトップ版",
+      "复制服务器地址": "サーバーアドレスをコピー",
+      "⤓ 下载 macOS 版": "⤓ macOS 版をダウンロード",
+      "⇧ 上传主题": "⇧ テーマをアップロード",
+      "⧉ 复制服务器地址": "⧉ アドレスをコピー",
+      "在 macOS 版 App 的「主题商店」窗口填入该地址，即可浏览并一键应用主题。": "macOS 版 App の「テーマストア」にこのアドレスを入力すると、テーマを閲覧してワンクリックで適用できます。",
+      "OpenCore 主题分享站": "OpenCore テーマ共有サイト",
       "🤖 AI 上传 / 下载": "🤖 AI アップロード鍵",
       "登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能直接调用上传接口发布主题，无需在网页里手动填表。主题会自动记在你名下。": "ログインして鍵を生成し、WorkBuddy などの AI ツールに渡してください。AI は Web フォームに記入せずにアップロード API を直接呼び出せ、テーマはあなたのアカウントに記録されます。",
       "要先 登录账号 才能管理密钥。": "鍵を管理するにはログインしてください。",
@@ -3535,6 +3725,17 @@ window.addEventListener('hashchange',function(){
       "已完成": "완료",
       "失败": "실패",
       "成功": "완료",
+      "📐 自适应布局": "📐 반응형",
+      "🖥 标准网站框架": "🖥 표준 사이트",
+      "📱 移动端框架": "📱 모바일 앱",
+      "已切换布局框架": "레이아웃이 전환되었습니다",
+      "桌面版 App": "데스크톱 앱",
+      "复制服务器地址": "서버 주소 복사",
+      "⤓ 下载 macOS 版": "⤓ macOS 버전 다운로드",
+      "⇧ 上传主题": "⇧ 테마 업로드",
+      "⧉ 复制服务器地址": "⧉ 주소 복사",
+      "在 macOS 版 App 的「主题商店」窗口填入该地址，即可浏览并一键应用主题。": "macOS 앱의 테마 스토어 창에 이 주소를 입력하면 테마를 둘러보고 한 번에 적용할 수 있습니다.",
+      "OpenCore 主题分享站": "OpenCore 테마 공유 사이트",
       "🤖 AI 上传 / 下载": "🤖 AI 업로드 키",
       "登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能直接调用上传接口发布主题，无需在网页里手动填表。主题会自动记在你名下。": "로그인해 키를 생성한 뒤 WorkBuddy 같은 AI 도구에 주세요. AI가 웹 양식 없이 업로드 API를 직접 호출할 수 있고, 테마는 자동으로 내 계정에 기록됩니다.",
       "要先 登录账号 才能管理密钥。": "키를 관리하려면 로그인하세요.",
@@ -3774,6 +3975,125 @@ window.addEventListener('hashchange',function(){
   });
 })();
 </script>
+
+<script>
+/* ============ 布局框架切换（标准网站框架 / 移动端框架 / 自适应）============ */
+(function () {
+  var VALID = {auto: 1, standard: 1, mobile: 1};
+
+  function mzFor(l) {
+    if (l === 'mobile') return true;
+    if (l === 'standard') return false;
+    return (window.innerWidth || document.documentElement.clientWidth || 0) <= 700;
+  }
+
+  /* 右栏分类：与主区 #cats 共用同一份 categories 数据 */
+  function renderRailCats() {
+    var box = document.getElementById('stdRailCats');
+    if (!box || typeof categories === 'undefined' || !categories) return;
+    box.innerHTML = categories.map(function (c) {
+      var on = (typeof activeCat !== 'undefined' && c.id === activeCat) ? ' style="color:var(--accent);background:var(--accent-soft)"' : '';
+      return '<button type="button" class="rc-cat" data-cat="' + String(c.id).replace(/"/g, '&quot;') + '"' + on + '>' +
+        '<span>' + String(c.label) + '</span><span class="n">' + (c.count || 0) + '</span></button>';
+    }).join('');
+    box.querySelectorAll('.rc-cat').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (typeof activeCat === 'undefined') return;
+        activeCat = b.dataset.cat;
+        if (typeof renderCats === 'function') renderCats();
+        if (typeof load === 'function') load();
+        renderRailCats();
+      });
+    });
+  }
+  window.renderRailCats = renderRailCats;
+
+  function renderRailBase() {
+    var el = document.getElementById('stdRailBase');
+    if (el) el.textContent = location.origin;
+  }
+
+  function markNav(key) {
+    document.querySelectorAll('#stdNav .sn-item[data-nav]').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.nav === key);
+    });
+  }
+
+  function apply(l) {
+    if (!VALID[l]) l = 'auto';
+    document.documentElement.setAttribute('data-layout', l);
+    try { localStorage.setItem('oc_site_layout', l); } catch (e) {}
+    document.documentElement.classList.toggle('mz', mzFor(l));
+    var sel = document.getElementById('layoutSelect');
+    if (sel) sel.value = l;
+    if (l === 'standard') { renderRailCats(); renderRailBase(); }
+    // 从移动端框架切回时，若停在「我的/上传」等 Tab 页，主内容可能被隐藏，复位到首页
+    if (l !== 'mobile' && document.body.getAttribute('data-page') &&
+        document.body.getAttribute('data-page') !== 'home') {
+      document.body.setAttribute('data-page', 'home');
+      document.querySelectorAll('#mobileTabbar button').forEach(function (b) {
+        b.classList.toggle('on', b.dataset.tab === 'home');
+      });
+    }
+  }
+
+  window.setSiteLayout = function (v) {
+    apply(v);
+    if (window.showToast) showToast('已切换布局框架', 'ok');
+  };
+
+  /* 左导航点击 */
+  window.stdNavGo = function (key) {
+    markNav(key);
+    function scrollToEl(el) {
+      if (!el) return;
+      var y = el.getBoundingClientRect().top + window.pageYOffset - 16;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }
+    if (key === 'store') {
+      if (typeof closeProfileView === 'function') closeProfileView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (key === 'weekly') {
+      if (typeof closeProfileView === 'function') closeProfileView();
+      scrollToEl(document.getElementById('weekly'));
+    } else if (key === 'desktop') {
+      if (typeof closeProfileView === 'function') closeProfileView();
+      scrollToEl(document.querySelector('.app-cta'));
+    } else if (key === 'features') {
+      if (typeof closeProfileView === 'function') closeProfileView();
+      scrollToEl(document.querySelector('.features'));
+    } else if (key === 'upload') {
+      var aside = document.getElementById('uploadAside');
+      if (aside) {
+        if (aside.classList.contains('collapsed') && typeof toggleUploadPanel === 'function') toggleUploadPanel();
+        scrollToEl(aside);
+      }
+    } else if (key === 'me') {
+      if (typeof userName !== 'undefined' && !userName) {
+        if (typeof openAuth === 'function') openAuth();
+      } else if (typeof openProfile === 'function') {
+        openProfile((typeof userLogin !== 'undefined' && userLogin) || userName);
+      }
+    }
+  };
+
+  /* 窄屏下 auto 模式要跟着窗口宽度实时切 mz */
+  var rzTimer = null;
+  window.addEventListener('resize', function () {
+    if (rzTimer) clearTimeout(rzTimer);
+    rzTimer = setTimeout(function () {
+      var l = document.documentElement.getAttribute('data-layout') || 'auto';
+      document.documentElement.classList.toggle('mz', mzFor(l));
+    }, 120);
+  });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var l = document.documentElement.getAttribute('data-layout') || 'auto';
+    apply(l);
+  });
+})();
+</script>
+
 
 </body>
 </html>
