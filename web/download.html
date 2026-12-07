@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="64x64" href="/static/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/favicon-180.png">
+<title>下载 OC Theme Studio · 历史版本与更新日志</title>
+<script>
+/* 配色主题：与首页共用 localStorage.oc_site_theme，进页面即应用，避免闪白 */
+(function(){
+  try{
+    var t=localStorage.getItem('oc_site_theme')||'default';
+    document.documentElement.setAttribute('data-theme',t);
+  }catch(e){document.documentElement.setAttribute('data-theme','default');}
+})();
+</script>
+<style>
+  /* 变量与首页保持一致（改配色请两边同步：web/index.html 的 :root 与 html[data-theme] 块） */
+  :root{
+    --bg:#f4f6fa; --surface:#ffffff; --surface2:#f7f9fc;
+    --line:#e3e8ef; --line2:#d4dbe5;
+    --text:#1b2430; --muted:#798595;
+    --accent:#2563eb; --accent-soft:#eaf1ff; --accent-dark:#1d4ed8;
+    --green:#1f9d63;
+    --shadow:0 1px 2px rgba(22,35,60,.05),0 6px 18px rgba(22,35,60,.04);
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  html[data-theme="aero"]{
+    --bg:#cfe8ff; --surface:rgba(255,255,255,.82); --surface2:rgba(233,245,255,.85);
+    --line:#a9cdf0; --line2:#86b6e2;
+    --text:#16324f; --muted:#5b7c9c;
+    --accent:#1b8fd6; --accent-soft:#d9f0ff; --accent-dark:#0f6fae;
+    --green:#1f9d63;
+    --shadow:0 2px 4px rgba(30,100,170,.10),0 10px 28px rgba(30,100,170,.14);
+  }
+  html[data-theme="minecraft"]{
+    --bg:#6a8f3c; --surface:#c6c6c6; --surface2:#a9a9a9;
+    --line:#5a5a5a; --line2:#4a4a4a;
+    --text:#202020; --muted:#4a4a4a;
+    --accent:#3a7d20; --accent-soft:#d7e8c8; --accent-dark:#2c6019;
+    --green:#3a7d20;
+    --shadow:4px 4px 0 rgba(0,0,0,.35);
+  }
+  html[data-theme="macos"]{
+    --bg:#e8e8ed; --surface:rgba(255,255,255,.78); --surface2:rgba(246,246,249,.8);
+    --line:#d5d5dc; --line2:#c4c4cd;
+    --text:#1d1d1f; --muted:#6e6e73;
+    --accent:#0071e3; --accent-soft:#e8f2ff; --accent-dark:#0058b0;
+    --green:#1a9c55;
+    --shadow:0 1px 3px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.08);
+  }
+  html[data-theme="classic"]{
+    --bg:#d8d8d8; --surface:#f4f4ee; --surface2:#e6e6df;
+    --line:#1a1a1a; --line2:#1a1a1a;
+    --text:#121212; --muted:#4a4a4a;
+    --accent:#1a1a1a; --accent-soft:#dcdcd4; --accent-dark:#000;
+    --green:#12663a;
+    --shadow:3px 3px 0 rgba(0,0,0,.85);
+  }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  a{color:var(--accent);text-decoration:none}
+  button,select{font:inherit}
+  .wrap{max-width:940px;margin:0 auto;padding:0 24px}
+
+  /* ---------- 主题外观微调 ---------- */
+  html[data-theme="aero"] body{background:linear-gradient(160deg,#dff1ff 0%,#bfe0fb 45%,#a8d4f5 100%) fixed}
+  html[data-theme="aero"] header{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(226,242,255,.85));
+    backdrop-filter:blur(8px)}
+  html[data-theme="aero"] .card{backdrop-filter:blur(8px)}
+  html[data-theme="minecraft"] body{background-color:#6a8f3c;
+    background-image:linear-gradient(0deg,rgba(0,0,0,.06) 25%,transparent 25%,transparent 75%,rgba(0,0,0,.06) 75%),
+                     linear-gradient(90deg,rgba(0,0,0,.06) 25%,transparent 25%,transparent 75%,rgba(0,0,0,.06) 75%);
+    background-size:32px 32px;font-family:"Courier New",var(--mono);font-weight:700}
+  html[data-theme="minecraft"] .card,
+  html[data-theme="minecraft"] .btn,
+  html[data-theme="minecraft"] select,
+  html[data-theme="minecraft"] .ver-pill{border-radius:0!important}
+  html[data-theme="minecraft"] header{background:#8b5a2b;border-bottom:4px solid #4a4a4a}
+  html[data-theme="macos"] body{background:linear-gradient(180deg,#ececf1,#e2e2e8) fixed}
+  html[data-theme="macos"] header{background:rgba(255,255,255,.72);
+    backdrop-filter:saturate(1.8) blur(20px)}
+  html[data-theme="macos"] .card{border-radius:16px;backdrop-filter:saturate(1.8) blur(20px)}
+  html[data-theme="classic"] body{font-family:"Chicago","Charcoal","Geneva",-apple-system,"PingFang SC",sans-serif;
+    background-image:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.022) 3px,rgba(0,0,0,.022) 4px)}
+  html[data-theme="classic"] header{background:#f4f4ee;border-bottom:2px solid #1a1a1a}
+  html[data-theme="classic"] .card,
+  html[data-theme="classic"] .btn,
+  html[data-theme="classic"] select,
+  html[data-theme="classic"] .ver-pill{border-radius:0!important;border-width:2px!important}
+
+  /* ---------- header ---------- */
+  header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  header .wrap{display:flex;align-items:center;gap:12px;padding-top:13px;padding-bottom:13px}
+  .back{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;
+    padding:7px 12px;border:1px solid var(--line2);border-radius:9px;background:var(--surface2);color:var(--text)}
+  .back:hover{border-color:var(--accent);color:var(--accent)}
+  .brandline{display:flex;align-items:center;gap:9px;margin-left:2px;font-weight:750;font-size:13.5px}
+  .brandline img{width:26px;height:26px;border-radius:7px}
+  .spacer{flex:1}
+  select{appearance:none;-webkit-appearance:none;background:var(--surface);color:var(--text);
+    border:1px solid var(--line);border-radius:9px;padding:7px 26px 7px 10px;font-size:12px;font-weight:600;
+    cursor:pointer;width:auto;flex:0 0 auto;
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
+                     linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+  select:hover{border-color:var(--accent)}
+
+  /* ---------- 最新版 ---------- */
+  .hero{padding:38px 0 6px}
+  .kicker{font:700 10px var(--mono);letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+  .hero h1{font-size:30px;line-height:1.2;margin:8px 0 10px;letter-spacing:-.4px}
+  .lead{font-size:14px;color:var(--muted);margin:0 0 22px;max-width:620px}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);padding:20px}
+  .latest{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+  .latest .empty-box{grid-column:1/-1}
+  .latest .lv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .ver-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+    background:var(--accent-soft);color:var(--accent);font:750 12px var(--mono)}
+  .new-tag{font-size:10.5px;font-weight:750;color:#fff;background:var(--green);
+    padding:2px 8px;border-radius:999px;letter-spacing:.3px}
+  .latest .note{font-size:13px;color:var(--muted);line-height:1.7;margin:0 0 12px;
+    white-space:pre-wrap;word-break:break-word}
+  .meta-row{display:flex;flex-wrap:wrap;gap:16px;font-size:11.5px;color:var(--muted);font-family:var(--mono)}
+  .meta-row b{color:var(--text);font-weight:700}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    padding:12px 22px;border-radius:10px;border:1px solid var(--accent);
+    background:var(--accent);color:#fff;font-size:13.5px;font-weight:750;cursor:pointer;white-space:nowrap}
+  .btn:hover{filter:brightness(1.07);color:#fff}
+  .btn.ghost{background:var(--surface2);color:var(--text);border-color:var(--line2)}
+  .btn.ghost:hover{border-color:var(--accent);color:var(--accent);filter:none}
+  .sha{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);
+    font-size:11px;color:var(--muted);font-family:var(--mono);word-break:break-all;
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .sha code{background:var(--surface2);border:1px solid var(--line);border-radius:6px;
+    padding:2px 6px;color:var(--text)}
+
+  /* ---------- 区块标题 ---------- */
+  .sec{margin:38px 0 14px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .sec h2{font-size:17px;margin:0;font-weight:750}
+  .sec .hint{font-size:12px;color:var(--muted)}
+
+  /* ---------- 更新日志时间线 ---------- */
+  .timeline{position:relative;padding-left:22px}
+  .timeline:before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line2);opacity:.6}
+  .log{position:relative;padding:0 0 22px}
+  .log:last-child{padding-bottom:0}
+  .log:before{content:"";position:absolute;left:-22px;top:6px;width:11px;height:11px;border-radius:50%;
+    background:var(--surface);border:2px solid var(--line2)}
+  .log.on:before{background:var(--accent);border-color:var(--accent)}
+  .log-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:5px}
+  .log-head .v{font:750 13px var(--mono)}
+  .log-head .d{font-size:11.5px;color:var(--muted);font-family:var(--mono)}
+  .log-body{font-size:13px;color:var(--text);line-height:1.75;white-space:pre-wrap;word-break:break-word}
+  .log-body.empty{color:var(--muted);font-style:italic}
+
+  /* ---------- 历史版本表 ---------- */
+  .table-wrap{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line)}
+  th{font:700 10.5px var(--mono);letter-spacing:.8px;color:var(--muted);text-transform:uppercase;
+    background:var(--surface2)}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:var(--surface2)}
+  td.ver{font-family:var(--mono);font-weight:750}
+  td.num{font-family:var(--mono);color:var(--muted);white-space:nowrap}
+  td.act{text-align:right;white-space:nowrap}
+  .dl-link{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;
+    padding:5px 11px;border-radius:7px;border:1px solid var(--line2);background:var(--surface2);color:var(--text)}
+  .dl-link:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .dl-link.latest{border-color:var(--accent);background:var(--accent);color:#fff}
+  .dl-link.latest:hover{color:#fff;filter:brightness(1.07)}
+
+  .empty-box{padding:26px;text-align:center;color:var(--muted);font-size:13px}
+  .foot{margin:44px 0 0;padding:20px 0 46px;border-top:1px solid var(--line);
+    font-size:11.5px;color:var(--muted);line-height:1.8}
+  .foot .beian{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .foot .beian .ghs{width:14px;height:15px;vertical-align:-2px;margin-right:3px}
+  .foot .beian .sep{opacity:.4}
+
+  @media (max-width:640px){
+    .hero{padding:26px 0 4px}
+    .hero h1{font-size:22px}
+    .lead{font-size:12.5px;margin-bottom:16px}
+    .card{padding:15px;border-radius:12px}
+    .latest{grid-template-columns:minmax(0,1fr)}
+    .latest .btn{width:100%}
+    .meta-row{gap:10px;font-size:11px}
+    /* 表格在手机上改成「版本+日期 / 下载按钮」两行卡片，避免横向滚动看不到下载入口 */
+    thead{display:none}
+    tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;
+      grid-template-rows:auto auto;gap:1px 12px;padding:11px 14px;
+      border-bottom:1px solid var(--line)}
+    tbody tr:last-child{border-bottom:0}
+    tbody td{padding:0;border:0}
+    tbody td:nth-child(1){grid-area:1/1;align-self:end}
+    tbody td:nth-child(2){grid-area:2/1;align-self:start;font-size:11px}
+    tbody td:nth-child(3){display:none}
+    tbody td:nth-child(4){grid-area:1/2/3/3;align-self:center;text-align:right}
+    .brandline span{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="back" href="/">← 返回主题商店</a>
+    <div class="brandline"><img src="/static/favicon.png" alt=""><span>OC Theme Studio</span></div>
+    <div class="spacer"></div>
+    <select id="themeSelect" aria-label="站点主题">
+      <option value="default">🎨 默认</option>
+      <option value="aero">🪟 Frutiger Aero</option>
+      <option value="minecraft">⛏ 我的世界</option>
+      <option value="macos">🍎 macOS</option>
+      <option value="classic">💾 麦金塔</option>
+    </select>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="kicker">Download</div>
+    <h1>下载 OC Theme Studio</h1>
+    <p class="lead">macOS 原生应用，图形化编辑 OpenCore 启动项图标、背景与字体，生成 EFI 配置包，并可直接浏览、下载、应用本站主题。</p>
+
+    <div class="card latest" id="latestCard">
+      <div class="empty-box" id="latestLoading">正在读取版本信息…</div>
+    </div>
+  </section>
+
+  <div class="sec">
+    <h2>更新日志</h2>
+    <span class="hint" id="logCount"></span>
+  </div>
+  <div class="timeline" id="timeline">
+    <div class="empty-box">正在加载…</div>
+  </div>
+
+  <div class="sec">
+    <h2>历史版本</h2>
+    <span class="hint">保留服务器上现存的全部版本，可回退安装</span>
+  </div>
+  <div class="table-wrap" id="historyWrap">
+    <div class="empty-box">正在加载…</div>
+  </div>
+
+  <div class="foot">
+    在 macOS 版 <b>OC Theme Studio</b> 的「主题商店」窗口填入 <code id="base"></code>，即可按分类浏览、下载并一键应用主题。<br>
+    安装：打开 DMG，把 OC Theme Studio 拖进「应用程序」即可。历史版本仅用于回退，建议使用最新版。
+    <div class="beian"><!--ICP_BEIAN--></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var THEMES = {default:1, aero:1, minecraft:1, macos:1, classic:1};
+  var themeSel = document.getElementById('themeSelect');
+  var cur = document.documentElement.getAttribute('data-theme') || 'default';
+  if (!THEMES[cur]) cur = 'default';
+  themeSel.value = cur;
+  themeSel.addEventListener('change', function () {
+    var t = THEMES[themeSel.value] ? themeSel.value : 'default';
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem('oc_site_theme', t); } catch (e) {}
+  });
+
+  document.getElementById('base').textContent = location.origin;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function fmtSize(n) {
+    n = Number(n) || 0;
+    if (n <= 0) return '—';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(0) + ' KB';
+    return (n / 1024 / 1024).toFixed(1) + ' MB';
+  }
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+    var p = function (x) { return (x < 10 ? '0' : '') + x; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function fmtDateLong(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+    var p = function (x) { return (x < 10 ? '0' : '') + x; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate())
+      + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function renderLatest(it) {
+    var box = document.getElementById('latestCard');
+    if (!it) {
+      box.innerHTML = '<div class="empty-box">服务器上还没有可下载的版本。</div>';
+      return;
+    }
+    box.innerHTML =
+      '<div>' +
+        '<div class="lv"><span class="ver-pill">v' + esc(it.version) + '</span>' +
+          (it.latest ? '<span class="new-tag">最新版</span>' : '') +
+        '</div>' +
+        (it.notes
+          ? '<p class="note">' + esc(it.notes) + '</p>'
+          : '<p class="note" style="font-style:italic">该版本未填写更新说明。</p>') +
+        '<div class="meta-row">' +
+          '<span>发布日期 <b>' + esc(fmtDateLong(it.publishedAt)) + '</b></span>' +
+          '<span>大小 <b>' + esc(fmtSize(it.size)) + '</b></span>' +
+          '<span>文件名 <b>' + esc(it.file) + '</b></span>' +
+        '</div>' +
+        (it.sha256
+          ? '<div class="sha"><span>SHA-256</span><code>' + esc(it.sha256) + '</code></div>'
+          : '') +
+      '</div>' +
+      '<div><a class="btn" href="' + esc(it.url) + '" download>⤓ 下载 ' + esc(fmtSize(it.size)) + '</a></div>';
+  }
+
+  function renderTimeline(items) {
+    var box = document.getElementById('timeline');
+    document.getElementById('logCount').textContent = items.length ? ('共 ' + items.length + ' 个版本') : '';
+    if (!items.length) {
+      box.innerHTML = '<div class="empty-box">暂无更新日志。</div>';
+      return;
+    }
+    box.innerHTML = items.map(function (it) {
+      var hasNotes = !!(it.notes && it.notes.trim());
+      return '<div class="log' + (it.latest ? ' on' : '') + '">' +
+        '<div class="log-head">' +
+          '<span class="v">v' + esc(it.version) + '</span>' +
+          (it.latest ? '<span class="new-tag">最新</span>' : '') +
+          '<span class="d">' + esc(fmtDate(it.publishedAt)) + '</span>' +
+        '</div>' +
+        '<div class="log-body' + (hasNotes ? '' : ' empty') + '">' +
+          (hasNotes ? esc(it.notes) : '该版本未填写更新说明。') +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderHistory(items) {
+    var box = document.getElementById('historyWrap');
+    if (!items.length) {
+      box.innerHTML = '<div class="empty-box">暂无可下载的历史版本。</div>';
+      return;
+    }
+    box.innerHTML = '<table><thead><tr>' +
+      '<th>版本</th><th>发布日期</th><th>大小</th><th style="text-align:right">下载</th>' +
+      '</tr></thead><tbody>' +
+      items.map(function (it) {
+        return '<tr>' +
+          '<td class="ver">v' + esc(it.version) + (it.latest ? ' <span class="new-tag">最新</span>' : '') + '</td>' +
+          '<td class="num">' + esc(fmtDate(it.publishedAt)) + '</td>' +
+          '<td class="num">' + esc(fmtSize(it.size)) + '</td>' +
+          '<td class="act"><a class="dl-link' + (it.latest ? ' latest' : '') +
+            '" href="' + esc(it.url) + '" download>⤓ 下载</a></td>' +
+        '</tr>';
+      }).join('') +
+      '</tbody></table>';
+  }
+
+  function load() {
+    fetch('/api/app/releases', { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (d) {
+        var items = (d && d.items) || [];
+        renderLatest(d && d.latest ? d.latest : (items[0] || null));
+        renderTimeline(items);
+        renderHistory(items);
+      })
+      .catch(function (e) {
+        var msg = '<div class="empty-box">读取版本信息失败：' + esc(e.message) + '</div>';
+        document.getElementById('latestCard').innerHTML = msg;
+        document.getElementById('timeline').innerHTML = msg;
+        document.getElementById('historyWrap').innerHTML = msg;
+      });
+  }
+  load();
+})();
+</script>
+</body>
+</html>

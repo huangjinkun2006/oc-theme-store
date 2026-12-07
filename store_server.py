@@ -1388,11 +1388,8 @@ def write_comments(tid: str, items: list):
 # ---------------------------------------------------------------------------
 # 网页商店
 # ---------------------------------------------------------------------------
-@app.get("/", response_class=HTMLResponse)
-def index():
-    f = WEB_DIR / "index.html"
-    if not f.exists():
-        return HTMLResponse("<h1>OC Theme Studio 主题商店</h1><p>缺少 web/index.html</p>")
+def _beian_html() -> str:
+    """页脚备案行：ICP 与公安备案都未配置时返回空串，占位符整行留空。"""
     rel = 'target="_blank" rel="noopener noreferrer"'
     parts = []
     if ICP_BEIAN:
@@ -1406,9 +1403,25 @@ def index():
                 if POLICE_CODE else "https://beian.mps.gov.cn/")
         parts.append('<a href="' + href + '" ' + rel + '>'
                      + badge + html_escape(POLICE_BEIAN) + '</a>')
-    beian = '<span class="sep">｜</span>'.join(parts)
+    return '<span class="sep">｜</span>'.join(parts)
+
+
+@app.get("/", response_class=HTMLResponse)
+def index():
+    f = WEB_DIR / "index.html"
+    if not f.exists():
+        return HTMLResponse("<h1>OC Theme Studio 主题商店</h1><p>缺少 web/index.html</p>")
     # 占位符在 web/index.html 的页脚，两者都未配置时整行留空
-    return HTMLResponse(f.read_text(encoding="utf-8").replace("<!--ICP_BEIAN-->", beian))
+    return HTMLResponse(f.read_text(encoding="utf-8").replace("<!--ICP_BEIAN-->", _beian_html()))
+
+
+@app.get("/download", response_class=HTMLResponse)
+def download_page():
+    """官网下载页：最新版 + 历史版本 + 更新日志。"""
+    f = WEB_DIR / "download.html"
+    if not f.exists():
+        return HTMLResponse("<h1>下载 OC Theme Studio</h1><p>缺少 web/download.html</p>")
+    return HTMLResponse(f.read_text(encoding="utf-8").replace("<!--ICP_BEIAN-->", _beian_html()))
 
 
 @app.get("/static/{filename}")
@@ -2621,6 +2634,9 @@ def delete_comment(tid: str, cid: str, request: Request):
 RELEASES_DIR = DATA / "releases"
 RELEASES_DIR.mkdir(parents=True, exist_ok=True)
 RELEASE_META = RELEASES_DIR / "app.json"
+# 手工补充的历史版本说明：{ "2.9.10.6": "说明…" }
+# 用于早期发布没留 app.json.bak 的版本，避免下载页更新日志出现空条目。
+RELEASE_NOTES_EXTRA = RELEASES_DIR / "history-notes.json"
 UPDATE_MAX_MB = int(os.environ.get("UPDATE_MAX_MB", "200"))
 UPDATE_MAX_BYTES = UPDATE_MAX_MB * 1024 * 1024
 SEMVER_RE = re.compile(r"^\d+(\.\d+){0,3}$")
@@ -2661,6 +2677,110 @@ def app_release_download():
     if not path or not path.exists():
         raise HTTPException(status_code=404, detail="暂无发布包")
     return FileResponse(path, filename=fn, media_type="application/octet-stream")
+
+
+# 历史版本：文件名白名单（同时防目录穿越），只认 OC.Theme.Studio-<版本>.dmg
+RELEASE_FILE_RE = re.compile(r"^OC\.Theme\.Studio-\d+(\.\d+){0,3}\.dmg$")
+
+
+def _ver_key(v: str):
+    """四段版本号排序键：2.9.10.7 -> (2,9,10,7)，缺位补 0。"""
+    parts = []
+    for p in str(v or "").split("."):
+        try:
+            parts.append(int(p))
+        except ValueError:
+            parts.append(0)
+    while len(parts) < 4:
+        parts.append(0)
+    return tuple(parts[:4])
+
+
+def _collect_release_metas() -> dict:
+    """版本号 -> meta。来源：当前 app.json + 所有 app.json.bak-*（历史发布快照）。
+
+    每个发布包发布时都会留下一个 app.json.bak-<版本>-<时间> 备份，
+    里面带着当时的 notes / publishedAt / sha256，正好当更新日志用。
+    """
+    out = {}
+    candidates = [RELEASE_META] + sorted(RELEASES_DIR.glob("app.json.bak-*"))
+    for p in candidates:
+        try:
+            m = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        v = str(m.get("version", "")).strip()
+        if not v:
+            continue
+        prev = out.get(v)
+        # 同一版本有多份快照时取 publishedAt 最新的那份
+        if prev and str(prev.get("publishedAt", "")) >= str(m.get("publishedAt", "")):
+            continue
+        out[v] = m
+    return out
+
+
+def _extra_notes() -> dict:
+    """读取手工补充的历史版本说明（releases/history-notes.json）。"""
+    if not RELEASE_NOTES_EXTRA.exists():
+        return {}
+    try:
+        d = json.loads(RELEASE_NOTES_EXTRA.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    if not isinstance(d, dict):
+        return {}
+    return {str(k).strip(): str(v).strip() for k, v in d.items() if str(v).strip()}
+
+
+@app.get("/api/app/releases")
+def app_release_list():
+    """官网下载页用：列出磁盘上实际存在的所有版本（含历史版本与更新日志）。"""
+    metas = _collect_release_metas()
+    extra = _extra_notes()
+    latest = read_release_meta()
+    latest_file = latest.get("file", "")
+    items = []
+    for p in RELEASES_DIR.glob("OC.Theme.Studio-*.dmg"):
+        fn = p.name
+        if not RELEASE_FILE_RE.match(fn):
+            continue
+        ver = fn[len("OC.Theme.Studio-"):-len(".dmg")]
+        meta = metas.get(ver) or {}
+        if not meta and fn == latest_file:
+            meta = latest
+        try:
+            st = p.stat()
+        except OSError:
+            continue
+        notes = str(meta.get("notes") or "").strip() or extra.get(ver, "")
+        items.append({
+            "version": ver,
+            "notes": notes,
+            "publishedAt": meta.get("publishedAt") or datetime.fromtimestamp(
+                st.st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "file": fn,
+            "size": st.st_size,
+            "sha256": meta.get("sha256") or "",
+            "url": "/api/app/releases/" + url_quote(fn),
+            "latest": fn == latest_file,
+        })
+    items.sort(key=lambda x: _ver_key(x["version"]), reverse=True)
+    if items and not any(x["latest"] for x in items):
+        items[0]["latest"] = True
+    return {"count": len(items), "latest": items[0] if items else None, "items": items}
+
+
+@app.get("/api/app/releases/{filename}")
+def app_release_download_version(filename: str):
+    """下载指定历史版本。文件名走白名单正则，不拼接任意路径。"""
+    if not RELEASE_FILE_RE.match(filename):
+        raise HTTPException(status_code=404, detail="版本不存在")
+    base = RELEASES_DIR.resolve()
+    target = (RELEASES_DIR / filename).resolve()
+    if not str(target).startswith(str(base)) or not target.is_file():
+        raise HTTPException(status_code=404, detail="版本不存在")
+    return FileResponse(target, filename=filename, media_type="application/octet-stream")
 
 
 @app.post("/api/app/release")

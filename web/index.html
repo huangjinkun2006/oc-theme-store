@@ -523,7 +523,9 @@
   .app-cta .app-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;
     font:11px var(--mono);color:var(--muted)}
   .app-cta .app-meta span{white-space:nowrap}
-  .app-cta .app-act{display:flex;flex-direction:column;align-items:stretch}
+  .app-cta .app-act{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+  .app-dl.ghost{background:transparent;color:var(--muted);border-color:var(--line);font-weight:600;padding:7px 12px;font-size:11.5px}
+  .app-dl.ghost:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
   .app-dl{display:inline-flex;align-items:center;justify-content:center;gap:6px;
     background:var(--surface);color:var(--accent);border:1px solid var(--line2);border-radius:8px;
     padding:9px 16px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
@@ -1183,7 +1185,7 @@
     <div class="sn-title">Navigation</div>
     <button type="button" class="sn-item on" data-nav="store" onclick="stdNavGo('store')"><span class="si">▦</span>主题商店</button>
     <button type="button" class="sn-item" data-nav="weekly" onclick="stdNavGo('weekly')"><span class="si">★</span>每周精选</button>
-    <button type="button" class="sn-item" data-nav="desktop" onclick="stdNavGo('desktop')"><span class="si">⤓</span>桌面版 App</button>
+    <a class="sn-item" href="/download"><span class="si">⤓</span>下载 / 更新日志</a>
     <button type="button" class="sn-item" data-nav="features" onclick="stdNavGo('features')"><span class="si">✦</span>功能</button>
     <div class="sn-sep"></div>
     <button type="button" class="sn-item" data-nav="upload" onclick="stdNavGo('upload')"><span class="si">⇧</span>上传主题</button>
@@ -1234,6 +1236,7 @@
     </div>
     <div class="app-act">
       <a class="app-dl" id="appDownload" href="/api/app/release/download" download>下载 DMG</a>
+      <a class="app-dl ghost" href="/download">历史版本 / 更新日志</a>
     </div>
   </div>
 
@@ -1387,6 +1390,7 @@
     <div class="rc">
       <h4>Quick Actions</h4>
       <a class="rc-btn primary" href="/api/app/release/download" download>⤓ 下载 macOS 版</a>
+      <a class="rc-btn" href="/download">🕘 历史版本 / 更新日志</a>
       <button type="button" class="rc-btn" onclick="stdNavGo('upload')">⇧ 上传主题</button>
       <button type="button" class="rc-btn" onclick="copyBase(this)">⧉ 复制服务器地址</button>
     </div>
@@ -3331,6 +3335,9 @@ window.addEventListener('hashchange',function(){
       "已完成": "Done",
       "失败": "Failed",
       "成功": "Done",
+      "下载 / 更新日志": "Download / Changelog",
+      "🕘 历史版本 / 更新日志": "🕘 Versions / Changelog",
+      "历史版本 / 更新日志": "Versions / Changelog",
       "📐 自适应布局": "📐 Responsive",
       "🖥 标准网站框架": "🖥 Standard Site",
       "📱 移动端框架": "📱 Mobile App",
@@ -3528,6 +3535,9 @@ window.addEventListener('hashchange',function(){
       "已完成": "完了",
       "失败": "失敗",
       "成功": "完了",
+      "下载 / 更新日志": "ダウンロード / 更新履歴",
+      "🕘 历史版本 / 更新日志": "🕘 過去のバージョン / 更新履歴",
+      "历史版本 / 更新日志": "過去のバージョン / 更新履歴",
       "📐 自适应布局": "📐 レスポンシブ",
       "🖥 标准网站框架": "🖥 標準サイト",
       "📱 移动端框架": "📱 モバイル",
@@ -3725,6 +3735,9 @@ window.addEventListener('hashchange',function(){
       "已完成": "완료",
       "失败": "실패",
       "成功": "완료",
+      "下载 / 更新日志": "다운로드 / 변경 이력",
+      "🕘 历史版本 / 更新日志": "🕘 이전 버전 / 변경 이력",
+      "历史版本 / 更新日志": "이전 버전 / 변경 이력",
       "📐 自适应布局": "📐 반응형",
       "🖥 标准网站框架": "🖥 표준 사이트",
       "📱 移动端框架": "📱 모바일 앱",
