@@ -143,6 +143,34 @@
     padding:3px 9px;font-size:11px;font-weight:600;margin-bottom:12px}
   .notice{font-size:11.5px;line-height:1.7;color:#6b7686;background:#fffaf0;
     border:1px solid #f0e4c8;border-radius:8px;padding:10px 11px;margin-bottom:14px}
+  /* AI 上传密钥 */
+  .aikey-box{border:1px solid var(--line2);border-radius:10px;background:var(--surface2);
+    padding:12px;margin-top:14px}
+  .aikey-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .aikey-head b{font-size:12px;color:#3c4859}
+  .aikey-head span{font-size:10.5px;color:var(--muted)}
+  .aikey-tip{font-size:11px;line-height:1.7;color:var(--muted);margin:8px 0 0}
+  .aikey-list{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+  .aikey-item{display:flex;align-items:center;gap:8px;background:var(--surface);
+    border:1px solid var(--line2);border-radius:8px;padding:8px 9px;font-size:11.5px}
+  .aikey-item .ki{color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;
+    flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .aikey-item button{border:1px solid var(--line2);background:var(--surface);color:var(--muted);
+    border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;flex-shrink:0}
+  .aikey-item button:hover{border-color:var(--red);color:var(--red)}
+  .aikey-actions{display:flex;gap:8px;margin-top:10px}
+  .aikey-actions button{flex:1;border:1px solid var(--accent);background:var(--accent-soft);
+    color:var(--accent);border-radius:7px;padding:7px;font-size:11.5px;font-weight:600;cursor:pointer}
+  .aikey-actions button:hover{background:var(--accent);color:#fff}
+  .aikey-secret{display:none;margin-top:10px;background:#fffaf0;border:1px solid #f0e4c8;
+    border-radius:8px;padding:10px;font-size:11px;line-height:1.7}
+  .aikey-secret code{display:block;word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace;
+    background:var(--surface);border:1px solid var(--line2);border-radius:6px;
+    padding:7px 8px;margin:6px 0;color:var(--accent);font-size:11px}
+  .aikey-secret button{border:1px solid var(--accent);background:var(--accent);color:#fff;
+    border-radius:6px;padding:5px 10px;font-size:11px;cursor:pointer}
+  .aikey-login-tip{font-size:11px;color:var(--muted);margin:8px 0 0;line-height:1.7}
+  .aikey-login-tip a{color:var(--accent);cursor:pointer}
   .empty{background:var(--surface);border:1px dashed var(--line2);border-radius:13px;
     padding:48px 20px;text-align:center;color:var(--muted);font-size:13px}
   .foot{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);
@@ -859,6 +887,25 @@
           </div>
           <label>上传口令（服务器启用时填写，可留空）</label>
           <input type="text" id="uploadToken" placeholder="留空即可" autocomplete="off">
+          <div class="aikey-box">
+            <div class="aikey-head"><b>🤖 AI 上传密钥</b><span id="aiKeyCount">—</span></div>
+            <p class="aikey-tip">登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能直接调用上传接口发布主题，无需在网页里手动填表。主题会自动记在你名下。</p>
+            <div id="aiKeyLoginTip" class="aikey-login-tip">要先 <a onclick="openAuth()">登录账号</a> 才能管理密钥。</div>
+            <div id="aiKeyGuest" style="display:none"></div>
+            <div id="aiKeyManage" style="display:none">
+              <div class="aikey-list" id="aiKeyList"></div>
+              <div class="aikey-actions">
+                <button type="button" onclick="createAiKey()">＋ 生成密钥</button>
+                <button type="button" onclick="copyAiGuide()">复制给 AI 的指南</button>
+              </div>
+              <div class="aikey-secret" id="aiKeySecret">
+                <b style="color:var(--accent)">密钥已生成，请立即复制保存——关闭后无法再查看：</b>
+                <code id="aiKeyValue"></code>
+                <button type="button" onclick="copyAiKeyValue()">复制密钥</button>
+              </div>
+              <div class="msg" id="aiKeyMsg"></div>
+            </div>
+          </div>
           <button class="submit" type="submit" id="submit">发布到商店</button>
           <div class="msg" id="msg"></div>
         </form>
@@ -1975,6 +2022,7 @@ function setUserUI(){
   document.querySelector('#authMask .auth-tabs').style.display = userName?'none':'';
   document.getElementById('authLoggedIn').style.display = userName?'':'none';
   if(userName) document.getElementById('authWho').textContent=userName;
+  refreshAiKeys();   // 登录态变化后同步 AI 上传密钥面板
 }
 function authTab(m){
   authMode=m;
@@ -2021,6 +2069,122 @@ function clearUserSession(){
   localStorage.removeItem('oc_user_bio');
   userToken=''; userName=''; userLogin=''; userAvatar=''; userBio=''; userIsAdmin=false;
   setUserUI();
+}
+
+// ---- AI 上传密钥：登录后生成，交给 AI 工具直接调上传接口 ----
+let aiKeysCache = [];
+function aiKeyMsg(text, kind){
+  const el=document.getElementById('aiKeyMsg');
+  if(!el) return;
+  el.className='msg'+(kind?' '+kind:''); el.textContent=text||'';
+}
+async function refreshAiKeys(){
+  const tip=document.getElementById('aiKeyLoginTip');
+  const manage=document.getElementById('aiKeyManage');
+  const count=document.getElementById('aiKeyCount');
+  if(!tip||!manage||!count) return;
+  if(!userToken){
+    tip.style.display=''; manage.style.display='none'; count.textContent='需登录';
+    return;
+  }
+  tip.style.display='none'; manage.style.display='';
+  try{
+    const r=await fetch('/api/users/me/api-keys',{headers:{'X-User-Token':userToken}});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.detail||('HTTP '+r.status));
+    aiKeysCache=d.keys||[];
+    count.textContent=aiKeysCache.length+' / '+d.max;
+    const list=document.getElementById('aiKeyList');
+    if(!aiKeysCache.length){
+      list.innerHTML='<div class="aikey-tip" style="margin:0">还没有密钥，点下方「生成密钥」创建一个。</div>';
+      return;
+    }
+    list.innerHTML=aiKeysCache.map(k=>{
+      const used=k.lastUsed?(' · 最近使用 '+esc(k.lastUsed)):'';
+      return '<div class="aikey-item"><span class="ki" title="'+esc(k.label)+'">'
+        +esc(k.preview)+' '+esc(k.label)+used+'</span>'
+        +'<button type="button" onclick="revokeAiKey(\''+esc(k.id)+'\')">撤销</button></div>';
+    }).join('');
+  }catch(e){ aiKeyMsg('读取密钥失败：'+e.message,'err'); }
+}
+async function createAiKey(){
+  if(!userToken){ openAuth(); return; }
+  aiKeyMsg('正在生成…');
+  try{
+    const r=await fetch('/api/users/me/api-keys',{
+      method:'POST',headers:{'X-User-Token':userToken,'Content-Type':'application/json'},
+      body:JSON.stringify({label:'WorkBuddy AI 上传'})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.detail||('HTTP '+r.status));
+    document.getElementById('aiKeyValue').textContent=d.key;
+    document.getElementById('aiKeySecret').style.display='block';
+    aiKeyMsg('生成成功，请立刻复制保存（关闭后无法找回）。','ok');
+    refreshAiKeys();
+  }catch(e){ aiKeyMsg('生成失败：'+e.message,'err'); }
+}
+function copyTextFallback(text){
+  const ta=document.createElement('textarea');
+  ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+}
+function copyAiKeyValue(){
+  const v=document.getElementById('aiKeyValue').textContent.trim();
+  if(!v) return;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(v).then(()=>aiKeyMsg('密钥已复制。','ok'))
+      .catch(()=>{copyTextFallback(v);aiKeyMsg('密钥已复制。','ok');});
+  }else{ copyTextFallback(v); aiKeyMsg('密钥已复制。','ok'); }
+}
+function aiGuideText(){
+  const origin=location.origin;
+  return [
+    '你可以帮我生成一个 OC Theme Studio 主题并上传主题商店。请按以下步骤操作：',
+    '',
+    '【上传接口】POST '+origin+'/api/themes',
+    '【鉴权】HTTP 头 X-API-Key: <我把密钥单独发给你，不要用 X-Upload-Token>',
+    '',
+    '【表单字段（multipart/form-data）】',
+    '- name：主题名称（必填，≤80 字）',
+    '- author：作者名（可留空，留空会用密钥所属账号）',
+    '- description：简介（≤1000 字）',
+    '- version：版本，默认 1.0',
+    '- tags：标签，逗号分隔，如「简约, 深色」',
+    '- category：theme / icons / background / fonts / efi 五选一',
+    '- package：主题包 .zip（必填，≤200 MB）',
+    '- previews：预览图，可选，多张',
+    '',
+    '【主题 zip 结构】参考商店里已有主题包：Resources/ 放背景与图标，',
+    'OpenCanopy 相关资源按原目录结构打包；只分享单类资源时 category 选对应项。',
+    '',
+    '【示例 curl】',
+    'curl -X POST "'+origin+'/api/themes" \\',
+    '  -H "X-API-Key: 这里是密钥" \\',
+    '  -F "name=我的主题" -F "description=描述" -F "category=theme" \\',
+    '  -F "tags=简约,深色" -F "version=1.0" \\',
+    '  -F "package=@/path/to/theme.zip"',
+    '',
+    '上传成功后返回 JSON（含 id/name/categoryLabel），把结果告诉我。',
+    '注意：密钥只显示一次，请妥善保管；如怀疑泄露，立即在官网撤销并重新生成。'
+  ].join('\n');
+}
+function copyAiGuide(){
+  const text=aiGuideText();
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>aiKeyMsg('AI 指南已复制，把密钥一起发给 AI 即可。','ok'))
+      .catch(()=>{copyTextFallback(text);aiKeyMsg('AI 指南已复制。','ok');});
+  }else{ copyTextFallback(text); aiKeyMsg('AI 指南已复制。','ok'); }
+}
+async function revokeAiKey(id){
+  if(!confirm('确定撤销这个密钥？撤销后持有它的 AI 工具将无法再上传。')) return;
+  try{
+    const r=await fetch('/api/users/me/api-keys/'+encodeURIComponent(id),{
+      method:'DELETE',headers:{'X-User-Token':userToken}});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.detail||('HTTP '+r.status));
+    aiKeyMsg('已撤销。','ok'); refreshAiKeys();
+  }catch(e){ aiKeyMsg('撤销失败：'+e.message,'err'); }
 }
 async function userLogout(){
   try{ await fetch('/api/users/logout',{method:'POST',headers:{'X-User-Token':userToken}}); }catch(e){}
@@ -2605,7 +2769,19 @@ window.addEventListener('hashchange',function(){
       "保存": "Save",
       "已完成": "Done",
       "失败": "Failed",
-      "成功": "Done"
+      "成功": "Done",
+      "🤖 AI 上传密钥": "🤖 AI upload key",
+      "登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能直接调用上传接口发布主题，无需在网页里手动填表。主题会自动记在你名下。": "Sign in to generate a key, then hand it to an AI tool such as WorkBuddy. The AI can call the upload API directly without filling in the web form, and themes are credited to your account.",
+      "要先 登录账号 才能管理密钥。": "Sign in to manage keys.",
+      "登录账号": "Sign in",
+      "—": "—",
+      "需登录": "Sign in required",
+      "还没有密钥，点下方「生成密钥」创建一个。": "No keys yet — tap \"Generate key\" below.",
+      "＋ 生成密钥": "＋ Generate key",
+      "复制给 AI 的指南": "Copy AI guide",
+      "撤销": "Revoke",
+      "密钥已生成，请立即复制保存——关闭后无法再查看：": "Key generated — copy it now, you cannot view it again:",
+      "复制密钥": "Copy key",
     },
 
     ja: {
@@ -2777,7 +2953,19 @@ window.addEventListener('hashchange',function(){
       "保存": "保存",
       "已完成": "完了",
       "失败": "失敗",
-      "成功": "完了"
+      "成功": "完了",
+      "🤖 AI 上传密钥": "🤖 AI アップロード鍵",
+      "登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能直接调用上传接口发布主题，无需在网页里手动填表。主题会自动记在你名下。": "ログインして鍵を生成し、WorkBuddy などの AI ツールに渡してください。AI は Web フォームに記入せずにアップロード API を直接呼び出せ、テーマはあなたのアカウントに記録されます。",
+      "要先 登录账号 才能管理密钥。": "鍵を管理するにはログインしてください。",
+      "登录账号": "ログイン",
+      "—": "—",
+      "需登录": "ログインが必要",
+      "还没有密钥，点下方「生成密钥」创建一个。": "鍵がありません。下の「鍵を生成」を押してください。",
+      "＋ 生成密钥": "＋ 鍵を生成",
+      "复制给 AI 的指南": "AI ガイドをコピー",
+      "撤销": "取り消し",
+      "密钥已生成，请立即复制保存——关闭后无法再查看：": "鍵を生成しました。今すぐコピーしてください。再表示できません：",
+      "复制密钥": "鍵をコピー",
     },
 
     ko: {
@@ -2949,7 +3137,19 @@ window.addEventListener('hashchange',function(){
       "保存": "저장",
       "已完成": "완료",
       "失败": "실패",
-      "成功": "완료"
+      "成功": "완료",
+      "🤖 AI 上传密钥": "🤖 AI 업로드 키",
+      "登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能直接调用上传接口发布主题，无需在网页里手动填表。主题会自动记在你名下。": "로그인해 키를 생성한 뒤 WorkBuddy 같은 AI 도구에 주세요. AI가 웹 양식 없이 업로드 API를 직접 호출할 수 있고, 테마는 자동으로 내 계정에 기록됩니다.",
+      "要先 登录账号 才能管理密钥。": "키를 관리하려면 로그인하세요.",
+      "登录账号": "로그인",
+      "—": "—",
+      "需登录": "로그인 필요",
+      "还没有密钥，点下方「生成密钥」创建一个。": "키가 없습니다. 아래 '키 생성'을 누르세요.",
+      "＋ 生成密钥": "＋ 키 생성",
+      "复制给 AI 的指南": "AI 가이드 복사",
+      "撤销": "철회",
+      "密钥已生成，请立即复制保存——关闭后无法再查看：": "키가 생성되었습니다. 지금 복사하세요. 다시 볼 수 없습니다:",
+      "复制密钥": "키 복사",
     }
   };
 

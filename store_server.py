@@ -799,6 +799,13 @@ DB_ENABLED = bool(_DB_HOST and _DB_NAME and _DB_USER and pymysql)
 _DB_READY = False
 _DB_INIT_LOCK = threading.Lock()
 
+# AI 上传密钥（用户级 API Key）：DB 模式存表，文件模式存 api_keys.json。
+# 明文只在创建时返回一次，磁盘只保留 sha256 哈希，避免泄露后可被直接复用。
+API_KEYS_FILE = DATA / "api_keys.json"
+_API_KEYS_LOCK = threading.Lock()
+API_KEY_PREFIX = "oct_"
+MAX_API_KEYS_PER_USER = 5
+
 
 def _db_connect():
     if not DB_ENABLED:
@@ -895,6 +902,21 @@ def init_account_db():
                         meta_key VARCHAR(64) NOT NULL,
                         meta_value VARCHAR(255) NOT NULL,
                         PRIMARY KEY (meta_key)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                """)
+                # AI 上传密钥：只存哈希，明文仅创建时返回一次。
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS oc_store_api_keys (
+                        id VARCHAR(24) NOT NULL,
+                        user_key VARCHAR(64) NOT NULL,
+                        label VARCHAR(64) NOT NULL DEFAULT '',
+                        hash VARCHAR(64) NOT NULL,
+                        preview VARCHAR(16) NOT NULL DEFAULT '',
+                        created VARCHAR(32) NOT NULL,
+                        last_used VARCHAR(32) DEFAULT NULL,
+                        PRIMARY KEY (id),
+                        KEY idx_user_key (user_key),
+                        KEY idx_hash (hash)
                     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
                 """)
                 cur.execute("SELECT meta_value FROM oc_store_meta WHERE meta_key=%s",
@@ -1133,6 +1155,89 @@ def drop_user_session(tok: str):
 
 def user_token_from(request: Request) -> str:
     return request.headers.get("x-user-token", "").strip()
+
+
+# ---------------------------------------------------------------------------
+# AI 上传密钥（用户级 API Key）
+# 让 WorkBuddy 等 AI 工具生成主题包后，用 X-API-Key 头直接调用 POST /api/themes，
+# 无需浏览器登录；上传的主题自动归属密钥主人。明文只在创建时返回一次。
+# ---------------------------------------------------------------------------
+def _api_key_hash(raw: str) -> str:
+    return hashlib.sha256(("ocstore-apikey:" + raw).encode("utf-8")).hexdigest()
+
+
+def _api_keys_load() -> list:
+    """读取全部密钥记录（不含明文）；DB 模式查表，文件模式读 JSON。"""
+    if DB_ENABLED:
+        init_account_db()
+        rows = _db_rows("""
+            SELECT id, user_key, label, hash, preview, created, last_used
+            FROM oc_store_api_keys
+        """)
+        return [{
+            "id": str(r["id"]), "user_key": str(r["user_key"]),
+            "label": str(r["label"] or ""), "hash": str(r["hash"]),
+            "preview": str(r["preview"] or ""),
+            "created": str(r["created"] or ""),
+            "last_used": str(r["last_used"] or ""),
+        } for r in rows]
+    try:
+        data = json.loads(API_KEYS_FILE.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def _api_keys_save(items: list):
+    tmp = DATA / ("api_keys_" + uuid.uuid4().hex[:8] + ".tmp")
+    tmp.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(API_KEYS_FILE)
+
+
+def api_key_session(raw: str) -> Optional[dict]:
+    """校验 X-API-Key，返回与 user_session 同形状的归属信息；失败返回 None。"""
+    raw = (raw or "").strip()
+    if not raw.startswith(API_KEY_PREFIX) or len(raw) < 24:
+        return None
+    digest = _api_key_hash(raw)
+    with _API_KEYS_LOCK:
+        rec = next((r for r in _api_keys_load()
+                    if hmac.compare_digest(str(r.get("hash") or ""), digest)), None)
+        if rec is None:
+            return None
+        key = str(rec.get("user_key") or "")
+        rid = str(rec.get("id") or "")
+    if not key:
+        return None
+    with _USERS_LOCK:
+        profile = load_users().get(key)
+    if profile is None:
+        return None   # 用户已删除，密钥随之失效
+    # 记录最后使用时间；失败不影响鉴权本身
+    try:
+        if DB_ENABLED:
+            _db_run("UPDATE oc_store_api_keys SET last_used=%s WHERE id=%s",
+                    (now_iso(), rid))
+        else:
+            with _API_KEYS_LOCK:
+                items = _api_keys_load()
+                for it in items:
+                    if str(it.get("id")) == rid:
+                        it["last_used"] = now_iso()
+                _api_keys_save(items)
+    except Exception:
+        pass
+    return {
+        "exp": 0.0,   # 长期有效，直到用户主动撤销
+        "user": str(profile.get("nick") or profile.get("name") or key),
+        "key": key,
+        "login": str(profile.get("name") or key),
+        "apiKeyId": rid,
+    }
+
+
+def api_key_from_request(request: Request) -> str:
+    return request.headers.get("x-api-key", "").strip()
 
 
 def user_locked_seconds(ip: str) -> int:
@@ -1500,10 +1605,16 @@ async def upload_theme(
     package: UploadFile = File(...),
     previews: List[UploadFile] = File(None),
 ):
-    # 可选上传口令：未配置 STORE_UPLOAD_TOKEN 时保持开放，兼容现有 App
-    if UPLOAD_TOKEN and request.headers.get("X-Upload-Token") != UPLOAD_TOKEN:
-        raise HTTPException(status_code=401, detail="上传口令不正确")
-    urec = user_session(user_token_from(request))   # 登录后上传会关联到个人主页
+    # 鉴权优先级：X-API-Key（AI 工具，从官网登录后生成）> 上传口令 > 用户会话。
+    # AI 工具没有浏览器会话，凭 API Key 即可上传，主题自动归属密钥主人。
+    api_rec = api_key_session(api_key_from_request(request))
+    if api_rec:
+        urec = api_rec
+    else:
+        # 可选上传口令：未配置 STORE_UPLOAD_TOKEN 时保持开放，兼容现有 App
+        if UPLOAD_TOKEN and request.headers.get("X-Upload-Token") != UPLOAD_TOKEN:
+            raise HTTPException(status_code=401, detail="上传口令不正确")
+        urec = user_session(user_token_from(request))   # 登录后上传会关联到个人主页
     author = (author or "").strip()
     if not author and urec:
         author = str(urec.get("user") or urec.get("login") or "").strip()
@@ -1868,6 +1979,86 @@ def user_session_check(request: Request):
     return {"valid": False}
 
 
+# ---------------------------------------------------------------------------
+# AI 上传密钥管理（需登录）
+# ---------------------------------------------------------------------------
+@app.get("/api/users/me/api-keys")
+def list_api_keys(request: Request):
+    """列出本人的 AI 上传密钥（只返回前缀与元信息，不含哈希/明文）。"""
+    sess = user_session(user_token_from(request))
+    if not sess:
+        raise HTTPException(status_code=401, detail="请先登录")
+    with _API_KEYS_LOCK:
+        keys = [r for r in _api_keys_load()
+                if str(r.get("user_key") or "") == sess["key"]]
+    return {"keys": [{
+        "id": r.get("id", ""),
+        "label": str(r.get("label") or "AI 上传"),
+        "preview": str(r.get("preview") or ""),
+        "created": str(r.get("created") or ""),
+        "lastUsed": str(r.get("last_used") or ""),
+    } for r in keys], "max": MAX_API_KEYS_PER_USER}
+
+
+@app.post("/api/users/me/api-keys")
+async def create_api_key(request: Request):
+    """创建 AI 上传密钥。明文仅本次响应返回，之后无法找回，只能撤销重建。"""
+    sess = user_session(user_token_from(request))
+    if not sess:
+        raise HTTPException(status_code=401, detail="请先登录")
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    label = str((body or {}).get("label") or "").strip()[:40] or "AI 上传"
+    raw = API_KEY_PREFIX + secrets.token_urlsafe(32)
+    digest = _api_key_hash(raw)
+    rid = uuid.uuid4().hex[:12]
+    preview = raw[:len(API_KEY_PREFIX) + 6] + "…"
+    rec = {
+        "id": rid, "user_key": sess["key"], "label": label,
+        "hash": digest, "preview": preview, "created": now_iso(), "last_used": "",
+    }
+    with _API_KEYS_LOCK:
+        keys = _api_keys_load()
+        mine = [k for k in keys if str(k.get("user_key") or "") == sess["key"]]
+        if len(mine) >= MAX_API_KEYS_PER_USER:
+            raise HTTPException(status_code=400,
+                                detail=f"最多创建 {MAX_API_KEYS_PER_USER} 个密钥，请先撤销一个")
+        if DB_ENABLED:
+            _db_run("""
+                INSERT INTO oc_store_api_keys (id, user_key, label, hash, preview, created, last_used)
+                VALUES (%s, %s, %s, %s, %s, %s, NULL)
+            """, (rid, sess["key"], label, digest, preview, rec["created"]))
+        else:
+            keys.append(rec)
+            _api_keys_save(keys)
+    return {"ok": True, "id": rid, "label": label, "key": raw,
+            "preview": preview, "created": rec["created"]}
+
+
+@app.delete("/api/users/me/api-keys/{key_id}")
+def revoke_api_key(key_id: str, request: Request):
+    """撤销本人密钥；撤销后立即失效，用于 AI 密钥疑似泄露时止损。"""
+    sess = user_session(user_token_from(request))
+    if not sess:
+        raise HTTPException(status_code=401, detail="请先登录")
+    with _API_KEYS_LOCK:
+        keys = _api_keys_load()
+        target = next((k for k in keys if str(k.get("id")) == key_id
+                       and str(k.get("user_key") or "") == sess["key"]), None)
+        if target is None:
+            raise HTTPException(status_code=404, detail="密钥不存在")
+        if DB_ENABLED:
+            _db_run("DELETE FROM oc_store_api_keys WHERE id=%s AND user_key=%s",
+                    (key_id, sess["key"]))
+        else:
+            keys = [k for k in keys if not (str(k.get("id")) == key_id
+                    and str(k.get("user_key") or "") == sess["key"])]
+            _api_keys_save(keys)
+    return {"ok": True}
+
+
 def _migrate_user_identity(old_key: str, new_key: str, new_name: str,
                            old_display: str, new_display: str):
     """用户名/昵称变更后同步会话、主题归属与评论显示名，避免主页链接断裂。"""
@@ -1884,6 +2075,9 @@ def _migrate_user_identity(old_key: str, new_key: str, new_name: str,
                 UPDATE oc_store_sessions
                 SET user_key=%s, login=%s WHERE user_key=%s
             """, (new_key, new_name, old_key))
+        if new_key != old_key:
+            _db_run("UPDATE oc_store_api_keys SET user_key=%s WHERE user_key=%s",
+                    (new_key, old_key))
     else:
         with _USERS_LOCK:
             for sess in _USER_SESSIONS.values():
@@ -1892,6 +2086,16 @@ def _migrate_user_identity(old_key: str, new_key: str, new_name: str,
                     sess["login"] = new_name
                     if sess.get("user") == old_display:
                         sess["user"] = new_display
+        if new_key != old_key:
+            with _API_KEYS_LOCK:
+                keys = _api_keys_load()
+                changed = False
+                for k in keys:
+                    if str(k.get("user_key") or "") == old_key:
+                        k["user_key"] = new_key
+                        changed = True
+                if changed:
+                    _api_keys_save(keys)
     for mp in THEMES_DIR.glob("*/meta.json"):
         try:
             m = json.loads(mp.read_text(encoding="utf-8"))
