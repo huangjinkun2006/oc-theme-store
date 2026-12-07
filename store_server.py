@@ -1467,8 +1467,8 @@ def get_categories():
 # API
 # ---------------------------------------------------------------------------
 @app.get("/api/themes")
-def get_themes(category: Optional[str] = None):
-    """主题列表；?category=theme|icons|background|fonts 或中文名称可过滤。"""
+def get_themes(category: Optional[str] = None, q: Optional[str] = None):
+    """主题列表；?category= 过滤分类，?q= 按名称/作者/标签/简介关键词搜索（AI 下载用）。"""
     v = (category or "").strip().lower()
     cat = None
     if v and v not in ("all", "全部"):
@@ -1478,8 +1478,22 @@ def get_themes(category: Optional[str] = None):
             cat = next((cid for cid, label in CATEGORIES if v == label), None)
             if cat is None:
                 raise HTTPException(status_code=400, detail="未知分类：" + str(category))
-    return [to_public(m) for m in list_meta()
-            if cat is None or normalize_category(m.get("category")) == cat]
+    kw = (q or "").strip().lower()
+    out = []
+    for m in list_meta():
+        if cat is not None and normalize_category(m.get("category")) != cat:
+            continue
+        if kw:
+            tags = m.get("tags") or []
+            if isinstance(tags, str):
+                tags = [t.strip() for t in tags.split(",")]
+            hay = " ".join(str(x or "") for x in (
+                m.get("name"), m.get("author"), m.get("authorLogin"),
+                " ".join(str(t) for t in tags), m.get("description"))).lower()
+            if kw not in hay:
+                continue
+        out.append(to_public(m))
+    return out
 
 
 @app.get("/api/themes/{tid}")

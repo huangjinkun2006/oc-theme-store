@@ -888,15 +888,15 @@
           <label>上传口令（服务器启用时填写，可留空）</label>
           <input type="text" id="uploadToken" placeholder="留空即可" autocomplete="off">
           <div class="aikey-box">
-            <div class="aikey-head"><b>🤖 AI 上传密钥</b><span id="aiKeyCount">—</span></div>
-            <p class="aikey-tip">登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能直接调用上传接口发布主题，无需在网页里手动填表。主题会自动记在你名下。</p>
+            <div class="aikey-head"><b>🤖 AI 上传 / 下载</b><span id="aiKeyCount">—</span></div>
+            <p class="aikey-tip">登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能直接上传主题（记在你名下）或搜索、下载商店里的主题。下载是公开的，不需要密钥；点下方按钮复制完整使用指南。</p>
             <div id="aiKeyLoginTip" class="aikey-login-tip">要先 <a onclick="openAuth()">登录账号</a> 才能管理密钥。</div>
             <div id="aiKeyGuest" style="display:none"></div>
             <div id="aiKeyManage" style="display:none">
               <div class="aikey-list" id="aiKeyList"></div>
               <div class="aikey-actions">
                 <button type="button" onclick="createAiKey()">＋ 生成密钥</button>
-                <button type="button" onclick="copyAiGuide()">复制给 AI 的指南</button>
+                <button type="button" onclick="copyAiGuide()">复制 AI 使用指南</button>
               </div>
               <div class="aikey-secret" id="aiKeySecret">
                 <b style="color:var(--accent)">密钥已生成，请立即复制保存——关闭后无法再查看：</b>
@@ -2140,11 +2140,11 @@ function copyAiKeyValue(){
 function aiGuideText(){
   const origin=location.origin;
   return [
-    '你可以帮我生成一个 OC Theme Studio 主题并上传主题商店。请按以下步骤操作：',
+    '你可以帮我通过 OC Theme Studio 主题商店上传和下载主题。服务器地址：'+origin,
     '',
-    '【上传接口】POST '+origin+'/api/themes',
+    '═══ 一、上传主题 ═══',
+    '【接口】POST '+origin+'/api/themes',
     '【鉴权】HTTP 头 X-API-Key: <我把密钥单独发给你，不要用 X-Upload-Token>',
-    '',
     '【表单字段（multipart/form-data）】',
     '- name：主题名称（必填，≤80 字）',
     '- author：作者名（可留空，留空会用密钥所属账号）',
@@ -2154,19 +2154,37 @@ function aiGuideText(){
     '- category：theme / icons / background / fonts / efi 五选一',
     '- package：主题包 .zip（必填，≤200 MB）',
     '- previews：预览图，可选，多张',
-    '',
     '【主题 zip 结构】参考商店里已有主题包：Resources/ 放背景与图标，',
     'OpenCanopy 相关资源按原目录结构打包；只分享单类资源时 category 选对应项。',
-    '',
     '【示例 curl】',
     'curl -X POST "'+origin+'/api/themes" \\',
     '  -H "X-API-Key: 这里是密钥" \\',
     '  -F "name=我的主题" -F "description=描述" -F "category=theme" \\',
     '  -F "tags=简约,深色" -F "version=1.0" \\',
     '  -F "package=@/path/to/theme.zip"',
+    '上传成功返回 JSON（含 id/name/categoryLabel）。',
     '',
-    '上传成功后返回 JSON（含 id/name/categoryLabel），把结果告诉我。',
-    '注意：密钥只显示一次，请妥善保管；如怀疑泄露，立即在官网撤销并重新生成。'
+    '═══ 二、下载主题（公开接口，无需密钥）═══',
+    '1) 搜索主题：GET '+origin+'/api/themes?q=关键词',
+    '   （也可按分类：GET '+origin+'/api/themes?category=theme；',
+    '    category 可选 theme/icons/background/fonts/efi）',
+    '   返回数组，每项含 id、name、author、description、version、sizeText、',
+    '   tags、download（下载相对路径）。',
+    '2) 查看详情：GET '+origin+'/api/themes/{id}',
+    '   含 versions 版本列表。',
+    '3) 下载主题包：GET '+origin+'/api/themes/{id}/download',
+    '   下载最新版；指定历史版本加 ?version=版本号。',
+    '【示例 curl】',
+    '# 先搜索找到 id',
+    'curl "'+origin+'/api/themes?q=豆包"',
+    '# 再下载（downloaded.zip 可换成任意文件名）',
+    'curl -L "'+origin+'/api/themes/主题ID/download" -o downloaded.zip',
+    '# 下历史版本',
+    'curl -L "'+origin+'/api/themes/主题ID/download?version=1.0" -o old.zip',
+    '下载得到的是主题 .zip 包，可直接解压使用或导入 App。',
+    '',
+    '把上传/下载结果告诉我。注意：上传密钥只显示一次，请妥善保管；',
+    '如怀疑泄露，立即在官网撤销并重新生成。'
   ].join('\n');
 }
 function copyAiGuide(){
@@ -2770,7 +2788,7 @@ window.addEventListener('hashchange',function(){
       "已完成": "Done",
       "失败": "Failed",
       "成功": "Done",
-      "🤖 AI 上传密钥": "🤖 AI upload key",
+      "🤖 AI 上传 / 下载": "🤖 AI upload key",
       "登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能直接调用上传接口发布主题，无需在网页里手动填表。主题会自动记在你名下。": "Sign in to generate a key, then hand it to an AI tool such as WorkBuddy. The AI can call the upload API directly without filling in the web form, and themes are credited to your account.",
       "要先 登录账号 才能管理密钥。": "Sign in to manage keys.",
       "登录账号": "Sign in",
@@ -2778,7 +2796,8 @@ window.addEventListener('hashchange',function(){
       "需登录": "Sign in required",
       "还没有密钥，点下方「生成密钥」创建一个。": "No keys yet — tap \"Generate key\" below.",
       "＋ 生成密钥": "＋ Generate key",
-      "复制给 AI 的指南": "Copy AI guide",
+      "复制 AI 使用指南": "Copy AI guide",
+      "登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能直接上传主题（记在你名下）或搜索、下载商店里的主题。下载是公开的，不需要密钥；点下方按钮复制完整使用指南。": "Sign in to generate a key and hand it to an AI tool such as WorkBuddy. The AI can upload themes (credited to you) or search and download themes from the store. Downloads are public and need no key; tap the button below to copy the full guide.",
       "撤销": "Revoke",
       "密钥已生成，请立即复制保存——关闭后无法再查看：": "Key generated — copy it now, you cannot view it again:",
       "复制密钥": "Copy key",
@@ -2954,7 +2973,7 @@ window.addEventListener('hashchange',function(){
       "已完成": "完了",
       "失败": "失敗",
       "成功": "完了",
-      "🤖 AI 上传密钥": "🤖 AI アップロード鍵",
+      "🤖 AI 上传 / 下载": "🤖 AI アップロード鍵",
       "登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能直接调用上传接口发布主题，无需在网页里手动填表。主题会自动记在你名下。": "ログインして鍵を生成し、WorkBuddy などの AI ツールに渡してください。AI は Web フォームに記入せずにアップロード API を直接呼び出せ、テーマはあなたのアカウントに記録されます。",
       "要先 登录账号 才能管理密钥。": "鍵を管理するにはログインしてください。",
       "登录账号": "ログイン",
@@ -2962,7 +2981,8 @@ window.addEventListener('hashchange',function(){
       "需登录": "ログインが必要",
       "还没有密钥，点下方「生成密钥」创建一个。": "鍵がありません。下の「鍵を生成」を押してください。",
       "＋ 生成密钥": "＋ 鍵を生成",
-      "复制给 AI 的指南": "AI ガイドをコピー",
+      "复制 AI 使用指南": "AI ガイドをコピー",
+      "登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能直接上传主题（记在你名下）或搜索、下载商店里的主题。下载是公开的，不需要密钥；点下方按钮复制完整使用指南。": "ログインして鍵を生成し、WorkBuddy などの AI ツールに渡してください。AI はテーマをアップロード（あなたの名義）したり、ストアのテーマを検索・ダウンロードできます。ダウンロードは公開で鍵は不要です。下のボタンで完全なガイドをコピーできます。",
       "撤销": "取り消し",
       "密钥已生成，请立即复制保存——关闭后无法再查看：": "鍵を生成しました。今すぐコピーしてください。再表示できません：",
       "复制密钥": "鍵をコピー",
@@ -3138,7 +3158,7 @@ window.addEventListener('hashchange',function(){
       "已完成": "완료",
       "失败": "실패",
       "成功": "완료",
-      "🤖 AI 上传密钥": "🤖 AI 업로드 키",
+      "🤖 AI 上传 / 下载": "🤖 AI 업로드 키",
       "登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能直接调用上传接口发布主题，无需在网页里手动填表。主题会自动记在你名下。": "로그인해 키를 생성한 뒤 WorkBuddy 같은 AI 도구에 주세요. AI가 웹 양식 없이 업로드 API를 직접 호출할 수 있고, 테마는 자동으로 내 계정에 기록됩니다.",
       "要先 登录账号 才能管理密钥。": "키를 관리하려면 로그인하세요.",
       "登录账号": "로그인",
@@ -3146,7 +3166,8 @@ window.addEventListener('hashchange',function(){
       "需登录": "로그인 필요",
       "还没有密钥，点下方「生成密钥」创建一个。": "키가 없습니다. 아래 '키 생성'을 누르세요.",
       "＋ 生成密钥": "＋ 키 생성",
-      "复制给 AI 的指南": "AI 가이드 복사",
+      "复制 AI 使用指南": "AI 가이드 복사",
+      "登录后生成密钥，把它交给 WorkBuddy 等 AI 工具，AI 就能直接上传主题（记在你名下）或搜索、下载商店里的主题。下载是公开的，不需要密钥；点下方按钮复制完整使用指南。": "로그인해 키를 생성한 뒤 WorkBuddy 같은 AI 도구에 주세요. AI가 테마를 업로드(내 명의로)하거나 스토어 테마를 검색·다운로드할 수 있습니다. 다운로드는 공개이며 키가 필요 없습니다. 아래 버튼으로 전체 가이드를 복사하세요.",
       "撤销": "철회",
       "密钥已生成，请立即复制保存——关闭后无法再查看：": "키가 생성되었습니다. 지금 복사하세요. 다시 볼 수 없습니다:",
       "复制密钥": "키 복사",
