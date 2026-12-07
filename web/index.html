@@ -6,6 +6,15 @@
 <link rel="icon" type="image/png" sizes="64x64" href="/static/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/static/favicon-180.png">
 <title>OC Theme Studio · 主题商店</title>
+<script>
+/* 站点主题：在 CSS 之前应用，避免刷新闪白 */
+(function(){
+  try{
+    var t=localStorage.getItem('oc_site_theme')||'default';
+    document.documentElement.setAttribute('data-theme',t);
+  }catch(e){document.documentElement.setAttribute('data-theme','default');}
+})();
+</script>
 <style>
 
   :root{
@@ -697,6 +706,312 @@
     @media (max-width:640px){
       .lang-select{padding:6px 22px 6px 8px;font-size:11px}
     }
+
+  /* ============================================================
+     站点主题系统（data-theme on <html>）
+     默认主题 = 上面的 :root，其余 4 套在下面覆盖。
+     所有主题只改外观变量/样式，不改任何 ID/class/JS 行为。
+     ============================================================ */
+
+  /* ---------- 主题切换器（复用 .lang-select 外观） ---------- */
+  .theme-select{appearance:none;-webkit-appearance:none;background:var(--surface);
+    border:1px solid var(--line);color:var(--text);border-radius:9px;
+    padding:7px 26px 7px 10px;font-size:12px;font-weight:600;cursor:pointer;
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
+                     linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+  .theme-select:hover{border-color:var(--accent)}
+  @media (max-width:640px){ .theme-select{padding:6px 22px 6px 8px;font-size:11px} }
+
+  /* ============================================================
+     1) Frutiger Aero —— Vista/Win7 玻璃与蓝色渐变
+     ============================================================ */
+  html[data-theme="aero"]{
+    --bg:#cfe8ff; --surface:rgba(255,255,255,.82); --surface2:rgba(233,245,255,.85);
+    --line:#a9cdf0; --line2:#86b6e2;
+    --text:#16324f; --muted:#5b7c9c;
+    --accent:#1b8fd6; --accent-soft:#d9f0ff; --accent-dark:#0f6fae;
+    --red:#d64545; --green:#1f9d63;
+    --shadow:0 2px 4px rgba(30,100,170,.10),0 10px 28px rgba(30,100,170,.14);
+    background:linear-gradient(160deg,#dff1ff 0%,#bfe0fb 45%,#a8d4f5 100%) fixed;
+  }
+  html[data-theme="aero"] body{
+    background:linear-gradient(160deg,#dff1ff 0%,#bfe0fb 45%,#a8d4f5 100%) fixed;
+    color:var(--text);
+  }
+  html[data-theme="aero"] header{
+    background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(226,242,255,.85));
+    border-bottom:1px solid #9cc6ea;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 2px 10px rgba(40,110,180,.10);
+  }
+  html[data-theme="aero"] .brand .logo{
+    background:linear-gradient(145deg,#59c6ff,#0f7ec4);
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 3px 8px rgba(20,110,180,.35);
+    border:1px solid rgba(255,255,255,.6);
+  }
+  html[data-theme="aero"] .card,
+  html[data-theme="aero"] .weekly-card,
+  html[data-theme="aero"] .panel,
+  html[data-theme="aero"] .modal,
+  html[data-theme="aero"] .detail,
+  html[data-theme="aero"] .confirm-box{
+    background:linear-gradient(160deg,rgba(255,255,255,.94),rgba(236,247,255,.88));
+    border:1px solid rgba(255,255,255,.9);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 8px 26px rgba(30,110,180,.18);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  }
+  html[data-theme="aero"] .cat.on,
+  html[data-theme="aero"] .dl,
+  html[data-theme="aero"] .submit,
+  html[data-theme="aero"] .user-btn:not(.on),
+  html[data-theme="aero"] .profile-tabs button.on,
+  html[data-theme="aero"] .btn-primary,
+  html[data-theme="aero"] .cmt-form button,
+  html[data-theme="aero"] .version-upload button{
+    background:linear-gradient(180deg,#5cc6ff,#1b8fd6);
+    border-color:#1b8fd6;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 6px rgba(20,110,180,.3);
+  }
+  html[data-theme="aero"] .dl:hover,
+  html[data-theme="aero"] .submit:hover,
+  html[data-theme="aero"] .btn-primary:hover{ background:linear-gradient(180deg,#3ab0f5,#0f6fae); }
+  html[data-theme="aero"] .hero{ border-color:#9cc6ea; box-shadow:0 8px 26px rgba(30,110,180,.2); }
+
+  /* ============================================================
+     2) Minecraft —— 像素方块、草绿棕、硬边
+     ============================================================ */
+  html[data-theme="minecraft"]{
+    --bg:#6a8f3c; --surface:#c6c6c6; --surface2:#a9a9a9;
+    --line:#5a5a5a; --line2:#4a4a4a;
+    --text:#202020; --muted:#4a4a4a;
+    --accent:#3a7d20; --accent-soft:#d7e8c8; --accent-dark:#2c6019;
+    --red:#a33; --green:#3a7d20;
+    --shadow:4px 4px 0 rgba(0,0,0,.35);
+    background-color:#6a8f3c;
+    background-image:
+      linear-gradient(0deg,rgba(0,0,0,.06) 25%,transparent 25%,transparent 75%,rgba(0,0,0,.06) 75%),
+      linear-gradient(90deg,rgba(0,0,0,.06) 25%,transparent 25%,transparent 75%,rgba(0,0,0,.06) 75%);
+    background-size:32px 32px;
+  }
+  html[data-theme="minecraft"] body{
+    font-family:"Courier New",ui-monospace,monospace;
+    font-weight:700; letter-spacing:.2px;
+    background-color:#6a8f3c;
+    background-image:
+      linear-gradient(0deg,rgba(0,0,0,.06) 25%,transparent 25%,transparent 75%,rgba(0,0,0,.06) 75%),
+      linear-gradient(90deg,rgba(0,0,0,.06) 25%,transparent 25%,transparent 75%,rgba(0,0,0,.06) 75%);
+    background-size:32px 32px;
+    color:var(--text);
+  }
+  html[data-theme="minecraft"] header{
+    background:#8b5a2b; border-bottom:4px solid #3d2713;
+    box-shadow:inset 0 -4px 0 #a9713b;
+  }
+  html[data-theme="minecraft"] .sub{color:#f0e0c0}
+  html[data-theme="minecraft"] h1{color:#fff;text-shadow:2px 2px 0 #3d2713}
+  html[data-theme="minecraft"] .brand .logo{
+    border-radius:0;background:#3a7d20;border:3px solid #244d14;
+    box-shadow:inset -3px -3px 0 #2c6019,inset 3px 3px 0 #56a832;
+  }
+  html[data-theme="minecraft"] .card,
+  html[data-theme="minecraft"] .weekly-card,
+  html[data-theme="minecraft"] .panel,
+  html[data-theme="minecraft"] .modal,
+  html[data-theme="minecraft"] .detail,
+  html[data-theme="minecraft"] .confirm-box,
+  html[data-theme="minecraft"] .empty,
+  html[data-theme="minecraft"] .profile-stats>div{
+    background:#c6c6c6; border:3px solid #5a5a5a; border-radius:0;
+    box-shadow:4px 4px 0 rgba(0,0,0,.35);
+  }
+  html[data-theme="minecraft"] .card:hover,
+  html[data-theme="minecraft"] .weekly-card:hover{ transform:none; box-shadow:6px 6px 0 rgba(0,0,0,.4); }
+  html[data-theme="minecraft"] .thumb,
+  html[data-theme="minecraft"] .weekly-thumb{ background:#8b8b8b; }
+  html[data-theme="minecraft"] input[type=text],
+  html[data-theme="minecraft"] textarea,
+  html[data-theme="minecraft"] select,
+  html[data-theme="minecraft"] .search{
+    border-radius:0;border:3px solid #5a5a5a;background:#e8e8e8;
+    font-family:inherit;font-weight:700;
+  }
+  html[data-theme="minecraft"] input[type=text]:focus,
+  html[data-theme="minecraft"] textarea:focus,
+  html[data-theme="minecraft"] .search:focus{ box-shadow:0 0 0 3px #7fb84d; }
+  html[data-theme="minecraft"] .cat,
+  html[data-theme="minecraft"] .tag,
+  html[data-theme="minecraft"] .cat-badge{
+    border-radius:0;border:2px solid #5a5a5a;background:#d8d8d8;color:#202020;
+  }
+  html[data-theme="minecraft"] .cat.on,
+  html[data-theme="minecraft"] .dl,
+  html[data-theme="minecraft"] .submit,
+  html[data-theme="minecraft"] .user-btn:not(.on),
+  html[data-theme="minecraft"] .profile-tabs button.on,
+  html[data-theme="minecraft"] .btn-primary,
+  html[data-theme="minecraft"] .cmt-form button,
+  html[data-theme="minecraft"] .version-upload button{
+    background:#3a7d20;border:3px solid #244d14;border-radius:0;color:#fff;
+    box-shadow:inset -3px -3px 0 #2c6019,inset 3px 3px 0 #56a832;
+  }
+  html[data-theme="minecraft"] .dl:hover,
+  html[data-theme="minecraft"] .submit:hover,
+  html[data-theme="minecraft"] .btn-primary:hover{ background:#4a9728; }
+  html[data-theme="minecraft"] .admin-btn,
+  html[data-theme="minecraft"] .profile-tabs button,
+  html[data-theme="minecraft"] .btn-ghost{
+    border-radius:0;border:3px solid #5a5a5a;background:#d8d8d8;color:#202020;
+  }
+  html[data-theme="minecraft"] .row,
+  html[data-theme="minecraft"] .hero{border-radius:0;border-color:#5a5a5a}
+  html[data-theme="minecraft"] .hero{border-width:4px}
+  html[data-theme="minecraft"] .stat{border-left-color:#3d2713}
+  html[data-theme="minecraft"] .lang-select,
+  html[data-theme="minecraft"] .theme-select{
+    border-radius:0;border:3px solid #5a5a5a;background:#e8e8e8;
+  }
+
+  /* ============================================================
+     3) macOS —— 系统灰阶、毛玻璃、精细阴影、圆角
+     ============================================================ */
+  html[data-theme="macos"]{
+    --bg:#e8e8ed; --surface:rgba(255,255,255,.78); --surface2:rgba(246,246,249,.8);
+    --line:#d5d5dc; --line2:#c4c4cd;
+    --text:#1d1d1f; --muted:#6e6e73;
+    --accent:#0071e3; --accent-soft:#e8f2ff; --accent-dark:#0058b0;
+    --red:#d62f2f; --green:#1a9c55;
+    --shadow:0 1px 3px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.08);
+    background:linear-gradient(180deg,#ececf1,#e2e2e8) fixed;
+  }
+  html[data-theme="macos"] body{
+    background:linear-gradient(180deg,#ececf1,#e2e2e8) fixed;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;
+    letter-spacing:-.01em;
+  }
+  html[data-theme="macos"] header{
+    background:rgba(255,255,255,.72);
+    backdrop-filter:saturate(1.8) blur(20px); -webkit-backdrop-filter:saturate(1.8) blur(20px);
+    border-bottom:1px solid rgba(0,0,0,.08);
+  }
+  html[data-theme="macos"] .brand .logo{
+    background:linear-gradient(145deg,#4d4d52,#1d1d1f);border-radius:11px;
+  }
+  html[data-theme="macos"] .card,
+  html[data-theme="macos"] .weekly-card,
+  html[data-theme="macos"] .panel,
+  html[data-theme="macos"] .modal,
+  html[data-theme="macos"] .detail,
+  html[data-theme="macos"] .confirm-box{
+    background:rgba(255,255,255,.8);
+    backdrop-filter:saturate(1.6) blur(20px); -webkit-backdrop-filter:saturate(1.6) blur(20px);
+    border:1px solid rgba(0,0,0,.07);
+    box-shadow:0 1px 3px rgba(0,0,0,.05),0 10px 30px rgba(0,0,0,.08);
+    border-radius:16px;
+  }
+  html[data-theme="macos"] .cat.on,
+  html[data-theme="macos"] .dl,
+  html[data-theme="macos"] .submit,
+  html[data-theme="macos"] .user-btn:not(.on),
+  html[data-theme="macos"] .profile-tabs button.on,
+  html[data-theme="macos"] .btn-primary,
+  html[data-theme="macos"] .cmt-form button,
+  html[data-theme="macos"] .version-upload button{
+    background:#0071e3;border-color:#0071e3;border-radius:9px;
+  }
+  html[data-theme="macos"] .dl:hover,
+  html[data-theme="macos"] .submit:hover,
+  html[data-theme="macos"] .btn-primary:hover{ background:#0058b0; }
+  html[data-theme="macos"] .hero{border-radius:18px}
+
+  /* ============================================================
+     4) 麦金塔（Classic Macintosh）—— 米白灰、黑粗边、条纹标题
+     ============================================================ */
+  html[data-theme="classic"]{
+    --bg:#d8d8d8; --surface:#f4f4ee; --surface2:#e6e6df;
+    --line:#1a1a1a; --line2:#1a1a1a;
+    --text:#121212; --muted:#4a4a4a;
+    --accent:#1a1a1a; --accent-soft:#dcdcd4; --accent-dark:#000;
+    --red:#9b1b1b; --green:#12663a;
+    --shadow:3px 3px 0 rgba(0,0,0,.85);
+    background-color:#d8d8d8;
+    background-image:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.022) 3px,rgba(0,0,0,.022) 4px);
+  }
+  html[data-theme="classic"] body{
+    font-family:"Chicago","Charcoal","Geneva",-apple-system,"PingFang SC",sans-serif;
+    font-size:13px;font-weight:600;
+    background-color:#d8d8d8;
+    background-image:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.022) 3px,rgba(0,0,0,.022) 4px);
+    color:var(--text);
+  }
+  html[data-theme="classic"] header{
+    background:#f4f4ee;border-bottom:3px solid #1a1a1a;
+    background-image:repeating-linear-gradient(0deg,#f4f4ee,#f4f4ee 2px,#e2e2da 2px,#e2e2da 4px);
+  }
+  html[data-theme="classic"] h1,
+  html[data-theme="classic"] .detail-info h2{ letter-spacing:1px; text-shadow:none; }
+  html[data-theme="classic"] .brand .logo{
+    background:#1a1a1a;color:#f4f4ee;border-radius:3px;border:2px solid #000;
+    box-shadow:inset -2px -2px 0 #4a4a4a;
+  }
+  html[data-theme="classic"] .card,
+  html[data-theme="classic"] .weekly-card,
+  html[data-theme="classic"] .panel,
+  html[data-theme="classic"] .modal,
+  html[data-theme="classic"] .detail,
+  html[data-theme="classic"] .confirm-box,
+  html[data-theme="classic"] .empty,
+  html[data-theme="classic"] .profile-stats>div{
+    background:#f4f4ee;border:2px solid #1a1a1a;border-radius:3px;
+    box-shadow:3px 3px 0 rgba(0,0,0,.85);
+  }
+  html[data-theme="classic"] .thumb,
+  html[data-theme="classic"] .weekly-thumb{ background:#c9c9c1;border-bottom:2px solid #1a1a1a }
+  html[data-theme="classic"] input[type=text],
+  html[data-theme="classic"] textarea,
+  html[data-theme="classic"] select,
+  html[data-theme="classic"] .search{
+    border-radius:0;border:2px solid #1a1a1a;background:#fff;font-family:inherit;font-weight:600;
+  }
+  html[data-theme="classic"] input[type=text]:focus,
+  html[data-theme="classic"] textarea:focus,
+  html[data-theme="classic"] .search:focus{ box-shadow:2px 2px 0 rgba(0,0,0,.7); }
+  html[data-theme="classic"] .cat,
+  html[data-theme="classic"] .tag,
+  html[data-theme="classic"] .cat-badge,
+  html[data-theme="classic"] .admin-btn,
+  html[data-theme="classic"] .profile-tabs button,
+  html[data-theme="classic"] .btn-ghost{
+    border-radius:0;border:2px solid #1a1a1a;background:#f4f4ee;color:#121212;
+  }
+  html[data-theme="classic"] .cat:hover,
+  html[data-theme="classic"] .admin-btn:hover,
+  html[data-theme="classic"] .profile-tabs button:hover{background:#e2e2da}
+  html[data-theme="classic"] .cat.on,
+  html[data-theme="classic"] .dl,
+  html[data-theme="classic"] .submit,
+  html[data-theme="classic"] .user-btn:not(.on),
+  html[data-theme="classic"] .profile-tabs button.on,
+  html[data-theme="classic"] .btn-primary,
+  html[data-theme="classic"] .cmt-form button,
+  html[data-theme="classic"] .version-upload button{
+    background:#1a1a1a;border:2px solid #000;border-radius:0;color:#f4f4ee;
+    background-image:repeating-linear-gradient(0deg,#1a1a1a,#1a1a1a 2px,#333 2px,#333 4px);
+  }
+  html[data-theme="classic"] .dl:hover,
+  html[data-theme="classic"] .submit:hover,
+  html[data-theme="classic"] .btn-primary:hover{ background:#000 }
+  html[data-theme="classic"] .hero{
+    border-radius:0;border:3px solid #1a1a1a;box-shadow:4px 4px 0 rgba(0,0,0,.85);
+  }
+  html[data-theme="classic"] .row{border-radius:0}
+  html[data-theme="classic"] .stat{border-left-color:#1a1a1a;border-left-width:3px}
+  html[data-theme="classic"] .weekly-star{border-radius:0;border:2px solid #1a1a1a}
+  html[data-theme="classic"] .lang-select,
+  html[data-theme="classic"] .theme-select{
+    border-radius:0;border:2px solid #1a1a1a;background:#f4f4ee;
+  }
+
 </style>
 </head>
 <body>
@@ -708,6 +1023,13 @@
         <div class="sub">按完整主题 / 图标区 / 背景区 / 字体区 / EFI 配置包浏览、下载并上传 OpenCore 资源 — 任何平台都能通过浏览器参与</div>
       </div>
       <div class="head-actions">
+        <select class="theme-select" id="themeSelect" onchange="setSiteTheme(this.value)" aria-label="站点主题">
+          <option value="default">🎨 默认主题</option>
+          <option value="aero">🪟 Frutiger Aero</option>
+          <option value="minecraft">⛏ 我的世界</option>
+          <option value="macos">🍎 macOS</option>
+          <option value="classic">💾 麦金塔</option>
+        </select>
         <select class="lang-select" id="langSelect" onchange="setLang(this.value)" aria-label="Language">
           <option value="zh">中文</option>
           <option value="en">English</option>
@@ -3425,6 +3747,31 @@ window.addEventListener('hashchange',function(){
   } else {
     boot();
   }
+})();
+</script>
+
+<script>
+/* ============ 站点主题切换 ============ */
+(function () {
+  var VALID = {default:1, aero:1, minecraft:1, macos:1, classic:1};
+  function apply(t) {
+    if (!VALID[t]) t = 'default';
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem('oc_site_theme', t); } catch (e) {}
+    var sel = document.getElementById('themeSelect');
+    if (sel) sel.value = t;
+  }
+  window.setSiteTheme = function (t) {
+    apply(t);
+    if (window.showToast) showToast('已切换站点主题', 'ok');
+  };
+  // 同步下拉框到当前主题（初始化脚本已在 <head> 应用过 data-theme）
+  document.addEventListener('DOMContentLoaded', function () {
+    var t = document.documentElement.getAttribute('data-theme') || 'default';
+    if (!VALID[t]) t = 'default';
+    var sel = document.getElementById('themeSelect');
+    if (sel) sel.value = t;
+  });
 })();
 </script>
 
