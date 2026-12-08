@@ -1,0 +1,72 @@
+{
+  "2.9.10.7": {
+    "en": "The macOS 26 appearance now uses Apple's official NSGlassEffectView across the entire interface: the sidebar, the three-column body, the status bar and the embedded panels are all liquid glass, while the original layout and interactions are preserved.",
+    "ja": "macOS 26 の外観を、インターフェース全体で Apple 公式の NSGlassEffectView を使うよう変更しました。サイドバー、3 カラムの本体、ステータスバー、埋め込みパネルがすべてリキッドグラスになり、従来のレイアウトと操作感はそのまま維持されます。",
+    "ko": "macOS 26 외관을 인터페이스 전체에서 Apple 공식 NSGlassEffectView를 사용하도록 변경했습니다. 사이드바, 3단 본문, 상태 표시줄, 내장 패널이 모두 리퀴드 글래스가 되며 기존 레이아웃과 조작 방식은 그대로 유지됩니다."
+  },
+  "2.9.10.6": {
+    "en": "The usage guide is now a scrollable window.",
+    "ja": "使用説明をスクロール可能なウィンドウに変更しました。",
+    "ko": "사용 설명을 스크롤 가능한 창으로 변경했습니다."
+  },
+  "2.9.9.15": {
+    "en": "Overall modernization of the main window UI.",
+    "ja": "メインウィンドウの UI を全体的にモダン化しました。",
+    "ko": "메인 창 UI를 전반적으로 현대화했습니다."
+  },
+  "2.9.9.10": {
+    "en": "This update adds a replaceable boot chime:\n\n- The EFI panel gains \"Change Chime…\" and \"Restore Default Chime\" entries.\n- Common audio formats (WAV / MP3 / AIFF / M4A) are supported and automatically converted to 44.1 kHz, 16-bit PCM stereo WAV.\n- Writes to EFI/OC/Resources/Audio/OCEFIAudio_VoiceOver_Boot.wav and removes same-named MP3s and old copies under Resources/Sound, so OpenCore no longer plays the previous sound.\n- Turns on AudioSupport / PlayChime automatically and enables AudioDxe when needed; reuses transactional writes and automatic backups, restorable in one click from the backup list.\n\nUpgrading from 2.9.9.5 also includes the 2.9.9.9 changes: a visual refresh of the main interface, a staged progress bar when applying themes, and a fix for the QEMU preview theme cache.",
+    "ja": "今回のアップデートでは起動音を差し替えられるようになりました：\n\n- EFI パネルに「起動音を変更…」と「既定の起動音に戻す」を追加しました。\n- WAV / MP3 / AIFF / M4A などの一般的な音声に対応し、44.1kHz・16bit PCM ステレオ WAV に自動変換します。\n- EFI/OC/Resources/Audio/OCEFIAudio_VoiceOver_Boot.wav に書き込み、同名の MP3 と古い Resources/Sound 内のコピーを削除して、OpenCore が以前の音を再生し続けるのを防ぎます。\n- AudioSupport / PlayChime を自動で有効化し、必要に応じて AudioDxe を有効にします。トランザクション書き込みと自動バックアップを再利用し、バックアップ一覧からワンクリックで復元できます。\n\n2.9.9.5 からのアップデートには 2.9.9.9 の変更も含まれます：メイン画面のビジュアル刷新、テーマ適用時の段階的プログレスバー、QEMU プレビューのテーマキャッシュ修正。",
+    "ko": "이번 업데이트에서는 부팅 음을 교체할 수 있습니다:\n\n- EFI 패널에 '음 변경…'과 '기본 음 복원' 항목이 추가되었습니다.\n- WAV / MP3 / AIFF / M4A 등 일반적인 오디오를 지원하며 44.1kHz, 16bit PCM 스테레오 WAV로 자동 변환합니다.\n- EFI/OC/Resources/Audio/OCEFIAudio_VoiceOver_Boot.wav에 기록하고 같은 이름의 MP3와 이전 Resources/Sound 사본을 정리하여 OpenCore가 이전 소리를 계속 재생하지 않도록 합니다.\n- AudioSupport / PlayChime을 자동으로 켜고 필요 시 AudioDxe를 활성화합니다. 트랜잭션 쓰기와 자동 백업을 재사용하며 백업 목록에서 한 번에 복원할 수 있습니다.\n\n2.9.9.5에서 업그레이드하면 2.9.9.9의 변경 사항도 포함됩니다: 메인 화면 비주얼 개선, 테마 적용 단계별 진행 표시줄, QEMU 미리보기 테마 캐시 수정."
+  },
+  "2.9.8.5": {
+    "en": "Important update: fixes login being impossible in the App's theme store (the login window layout was upside down, so the sign-in button could not be clicked). Since 2.8.0 this also includes: QEMU emulated boot replaced by real boot, an EFI write state machine with automatic filling of required icons, a UI rebuild on a unified design system, a global function sidebar on the far left, batch theme deletion with thumbnail previews, and a fix for missing OpenCanopy boot entry icons that caused logos not to appear.",
+    "ja": "重要な更新：テーマストア App 版でアカウントにログインできない問題を修正しました（ログインウィンドウのレイアウトが上下逆になっており、ログインボタンを押せませんでした）。2.8.0 以降の変更も含みます：QEMU エミュレート起動を実起動に変更、EFI 書き込みステートマシンと必須アイコンの自動補完、統一デザインシステムによる UI 再構築、最左端のグローバル機能サイドバー、サムネイル付きのテーマ一括削除、OpenCanopy 起動項目アイコンの欠落でロゴが表示されない問題の修正。",
+    "ko": "중요 업데이트: 테마 스토어 앱에서 계정 로그인이 불가능하던 문제를 수정했습니다(로그인 창 레이아웃이 위아래로 뒤집혀 로그인 버튼을 누를 수 없었습니다). 2.8.0 이후 변경 사항도 포함합니다: QEMU 에뮬레이션 부팅을 실제 부팅으로 변경, EFI 쓰기 상태 머신과 필수 아이콘 자동 보완, 통합 디자인 시스템 기반 UI 재구성, 최좌측 전역 기능 사이드바, 썸네일 미리보기가 있는 테마 일괄 삭제, OpenCanopy 부팅 항목 아이콘 누락으로 로고가 표시되지 않던 문제 수정."
+  },
+  "2.8.0": {
+    "en": "Fixes a format issue when replacing icons from the asset library: replacing an .icns icon with a PNG/JPG used to write the file as .png and delete the original icns, so OpenCore could not find the icon and fell back to the default; it is now automatically converted to a compliant 128×256 icns and written over the original. Also includes the earlier 2.7.9 boot icon size fix, the 2.7.8 one-step repair-and-apply, and the 2.7.7 load-theme reuse fix.",
+    "ja": "素材ライブラリからアイコンを置き換える際の形式の問題を修正しました。PNG/JPG で .icns アイコンを置き換えると、旧版では .png として書き込んで元の icns を削除していたため、OpenCore がアイコンを見つけられず既定のアイコンが表示されていました。現在は準拠した 128×256 icns に自動変換して正しく上書きします。あわせて、以前の 2.7.9 の起動項目アイコンサイズ修正、2.7.8 の修復と適用の一体化、2.7.7 のテーマ読み込み再利用の修正も含みます。",
+    "ko": "자산 라이브러리에서 아이콘을 교체할 때의 형식 문제를 수정했습니다. PNG/JPG로 .icns 아이콘을 교체하면 이전 버전에서는 .png로 기록하고 원본 icns를 삭제해 OpenCore가 아이콘을 찾지 못하고 기본 아이콘을 표시했습니다. 이제 규격에 맞는 128×256 icns로 자동 변환하여 올바르게 덮어씁니다. 이전 2.7.9의 부팅 항목 아이콘 크기 수정, 2.7.8의 수정과 적용 일괄 처리, 2.7.7의 테마 불러오기 재사용 수정도 포함합니다."
+  },
+  "2.7.9": {
+    "en": "Fixes some boot entry icons showing as the default style: 58 entries such as Windows11 / Bootloader / MemTest / Ventoy shipped 256×256 or 512×512 icons, exceeding OpenCanopy's requirement and falling back to default icons at boot; applying a theme now automatically downsamples these to a compliant 128×256 while keeping the theme artwork. Retains the 2.7.8 one-step repair-and-apply and the 2.7.7 load-theme reuse fix.",
+    "ja": "一部の起動項目アイコンが既定スタイルで表示される問題を修正しました。Windows11 / Bootloader / MemTest / Ventoy など 58 個の起動項目アイコンが 256×256 または 512×512 で、OpenCanopy の要件を超えていたため起動時に既定アイコンへ戻っていました。テーマ適用時にこれらのアイコンを準拠した 128×256 へ自動的にダウンサンプリングし、テーマの図柄は保持します。2.7.8 の修復と適用の一体化、2.7.7 のテーマ読み込み再利用の修正も維持します。",
+    "ko": "일부 부팅 항목 아이콘이 기본 스타일로 표시되던 문제를 수정했습니다. Windows11 / Bootloader / MemTest / Ventoy 등 58개 부팅 항목 아이콘이 256×256 또는 512×512여서 OpenCanopy 요구 사항을 초과해 부팅 시 기본 아이콘으로 되돌아갔습니다. 이제 테마를 적용할 때 이 아이콘들을 규격에 맞는 128×256으로 자동 다운샘플링하며 테마 그림은 유지합니다. 2.7.8의 수정과 적용 일괄 처리, 2.7.7의 테마 불러오기 재사용 수정도 유지합니다."
+  },
+  "2.7.8": {
+    "en": "\"Apply theme to EFI\" now repairs the theme directory first (flattening nested structures, rebuilding the resource index, cleaning up stale entries), then writes the repaired resources in one pass — no more clicking \"Repair directory\" by hand. A failed repair aborts instead of corrupting the EFI. Retains the 2.7.7 fix for \"Load current theme\" creating duplicate copies.",
+    "ja": "「テーマを EFI に適用」は、まずテーマディレクトリを自動修復し（入れ子構造の平坦化、リソース索引の再構築、無効な要素の整理）、修復後のリソースを一度に書き込むようになりました。「ディレクトリを修復」を手動で押す必要はありません。修復に失敗した場合は中止し、EFI を壊しません。2.7.7 の「現在のテーマを読み込む」が複製を作る問題の修正も維持します。",
+    "ko": "'테마를 EFI에 적용'이 이제 테마 디렉터리를 먼저 자동 복구한 뒤(중첩 구조 평탄화, 리소스 색인 재구성, 무효 항목 정리) 복구된 리소스를 한 번에 기록합니다. 더 이상 '디렉터리 복구'를 직접 누를 필요가 없습니다. 복구에 실패하면 중단하며 EFI를 손상시키지 않습니다. 2.7.7의 '현재 테마 불러오기'가 복사본을 만드는 문제 수정도 유지합니다."
+  },
+  "2.7.7": {
+    "en": "Fixes \"Load current theme\" creating a new copy every time and wiping your edits in the editor: a single copy is now kept per EFI, and the one you edited is opened preferentially. Carries over the 2.7.6 byte-order fix, automatic downscaling of oversized icons, writing renamed boot entries into the EFI, USB / Ventoy detection, and automatic asset-library import.",
+    "ja": "「現在のテーマを読み込む」が毎回新しい複製を作り、エディタでの変更を上書きしてしまう問題を修正しました。同じ EFI につき複製は 1 つだけ保持し、編集したものを優先して開きます。2.7.6 のバイトオーダー修正、大きすぎるアイコンの自動縮小、起動項目名の EFI への書き込み、USB / Ventoy の認識、素材ライブラリへの自動登録を引き継ぎます。",
+    "ko": "'현재 테마 불러오기'가 매번 새 복사본을 만들어 편집기에서의 변경 사항을 덮어쓰던 문제를 수정했습니다. 이제 동일한 EFI에 복사본을 하나만 유지하고 편집한 것을 우선 열어 줍니다. 2.7.6의 바이트 순서 수정, 큰 아이콘 자동 축소, 부팅 항목 이름 EFI 기록, USB / Ventoy 인식, 자산 라이브러리 자동 등록을 이어받습니다."
+  },
+  "2.7.6": {
+    "en": "Fixes icons being wrongly rejected by the resource validator's byte-order error, which made themes fall back to the text menu after a reboot; oversized boot entry icons in downloaded themes are now automatically scaled to OpenCore's required size while keeping the artwork; adds writing renamed boot entries into the EFI, USB / Ventoy boot entry detection, and finding unmounted EFI partitions; downloaded/imported themes are added to the asset library automatically.",
+    "ja": "リソース検証ツールのバイトオーダーの誤りによりアイコンが誤って弾かれ、再起動後にテーマがテキストメニューへ戻ってしまう問題を修正しました。ダウンロードしたテーマの大きすぎる起動項目アイコンは、図柄を保ったまま OpenCore の要求サイズへ自動縮小します。さらに、起動項目名の EFI への書き込み、USB / Ventoy 起動項目の認識、未マウントの EFI パーティションの検索を追加しました。ダウンロード/インポートしたテーマは自動で素材ライブラリに登録されます。",
+    "ko": "리소스 검증기의 바이트 순서 오류로 아이콘이 잘못 걸러져 재시작 후 테마가 텍스트 메뉴로 돌아가던 문제를 수정했습니다. 내려받은 테마의 큰 부팅 항목 아이콘은 그림을 유지한 채 OpenCore가 요구하는 크기로 자동 축소합니다. 또한 부팅 항목 이름 EFI 기록, USB / Ventoy 부팅 항목 인식, 마운트되지 않은 EFI 파티션 검색을 추가했습니다. 내려받기/가져오기한 테마는 자동으로 자산 라이브러리에 등록됩니다."
+  },
+  "2.7.5": {
+    "en": "Downloading, importing or reading a theme now automatically adds its icons and backgrounds to the asset library, deduplicated by content and filed per theme; also includes the resource validation and required-icon filling performed before writing a theme to the EFI.",
+    "ja": "テーマのダウンロード・インポート・読み込み時に、テーマ内のアイコンと背景を自動で素材ライブラリへ追加します（内容で重複排除し、テーマごとにディレクトリを分けます）。あわせて、テーマを EFI に書き込む前のリソース検証と必須アイコンの補完も含みます。",
+    "ko": "테마를 내려받기/가져오기/읽기할 때 테마 안의 아이콘과 배경을 자동으로 자산 라이브러리에 추가합니다(내용 기준 중복 제거, 테마별 디렉터리 분리). 테마를 EFI에 기록하기 전의 리소스 검증과 필수 아이콘 보완도 포함합니다."
+  },
+  "2.7.4": {
+    "en": "Release of the theme resource validation and required-icon filling fix.",
+    "ja": "テーマのリソース検証と必須アイコン補完の修正を公開しました。",
+    "ko": "테마 리소스 검증 및 필수 아이콘 보완 수정을 배포했습니다."
+  },
+  "2.7.3": {
+    "en": "Fixed the editor and design window tops being covered by the title bar.",
+    "ja": "エディタとデザインウィンドウの上部がタイトルバーに隠れる問題を修正しました。",
+    "ko": "편집기와 디자인 창 상단이 제목 표시줄에 가려지던 문제를 수정했습니다."
+  },
+  "2.7.2": {
+    "en": "Boot chime toggle + title bar occlusion fix + EFI write permission fix.",
+    "ja": "起動音のオン/オフ + タイトルバー遮蔽の修正 + EFI 書き込み権限の修正。",
+    "ko": "부팅 음 켜기/끄기 + 제목 표시줄 가림 수정 + EFI 쓰기 권한 수정."
+  }
+}

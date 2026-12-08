@@ -2637,6 +2637,9 @@ RELEASE_META = RELEASES_DIR / "app.json"
 # 手工补充的历史版本说明：{ "2.9.10.6": "说明…" }
 # 用于早期发布没留 app.json.bak 的版本，避免下载页更新日志出现空条目。
 RELEASE_NOTES_EXTRA = RELEASES_DIR / "history-notes.json"
+# 预翻译的版本说明：{ "2.9.10.7": {"en": "…", "ja": "…", "ko": "…"} }
+# 直接随接口下发，前端切语言零延迟，不依赖模型是否可用。
+RELEASE_NOTES_I18N = RELEASES_DIR / "history-notes.i18n.json"
 UPDATE_MAX_MB = int(os.environ.get("UPDATE_MAX_MB", "200"))
 UPDATE_MAX_BYTES = UPDATE_MAX_MB * 1024 * 1024
 SEMVER_RE = re.compile(r"^\d+(\.\d+){0,3}$")
@@ -2733,11 +2736,33 @@ def _extra_notes() -> dict:
     return {str(k).strip(): str(v).strip() for k, v in d.items() if str(v).strip()}
 
 
+def _notes_i18n() -> dict:
+    """读取预翻译的版本说明：版本号 -> {en/ja/ko: 译文}。"""
+    if not RELEASE_NOTES_I18N.exists():
+        return {}
+    try:
+        d = json.loads(RELEASE_NOTES_I18N.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    if not isinstance(d, dict):
+        return {}
+    out = {}
+    for ver, langs in d.items():
+        if not isinstance(langs, dict):
+            continue
+        clean = {k: str(v).strip() for k, v in langs.items()
+                 if k in ("en", "ja", "ko") and str(v).strip()}
+        if clean:
+            out[str(ver).strip()] = clean
+    return out
+
+
 @app.get("/api/app/releases")
 def app_release_list():
     """官网下载页用：列出磁盘上实际存在的所有版本（含历史版本与更新日志）。"""
     metas = _collect_release_metas()
     extra = _extra_notes()
+    i18n = _notes_i18n()
     latest = read_release_meta()
     latest_file = latest.get("file", "")
     items = []
@@ -2757,6 +2782,7 @@ def app_release_list():
         items.append({
             "version": ver,
             "notes": notes,
+            "notesI18n": i18n.get(ver, {}),
             "publishedAt": meta.get("publishedAt") or datetime.fromtimestamp(
                 st.st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "file": fn,

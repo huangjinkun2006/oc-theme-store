@@ -464,6 +464,8 @@
         acceptNode: function (n) {
           var p = n.parentNode;
           if (p && (p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE')) return NodeFilter.FILTER_REJECT;
+          // 版本说明由渲染层按当前语言直接输出，别让字典层再改一遍
+          if (p && p.closest && p.closest('[data-no-i18n]')) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         }
       });
@@ -491,6 +493,7 @@
     lang = l;
     try { localStorage.setItem('oc_lang', l); } catch (e) {}
     translating = false;
+    renderAll();
     applyI18n();
     translateNotes();
   };
@@ -509,18 +512,20 @@
     return out;
   }
 
-  var notesCache = [];   // 当前渲染出的版本说明原文（中文）
-  // 分批串行：一次性把十几条长说明发给模型会超过网关超时（实测 504），
-  // 每批 6 段，回来一批就刷新一次，用户能看到译文逐条出现。
+  // 兜底：只处理「接口没带预翻译」的版本（比如刚发布还没补译文的）。
+  // 分批串行，一次性发十几条长说明会超过网关超时（实测 504）。
   var TRANSLATE_BATCH = 6;
 
   function translateNotes() {
     if (lang === 'zh' || translating) return;
     var L = lang;
     var jobs = [];
-    for (var i = 0; i < notesCache.length; i++) {
-      var raw = notesCache[i];
-      if (!raw || DYN[L][raw] != null || attempted[L][raw]) continue;
+    for (var i = 0; i < allItems.length; i++) {
+      var it = allItems[i];
+      if (!it || !it.notes) continue;
+      if (it.notesI18n && it.notesI18n[L]) continue;   // 已有预翻译，不用模型
+      var raw = it.notes;
+      if (DYN[L][raw] != null || attempted[L][raw]) continue;
       if (retryAt[L][raw] && Date.now() < retryAt[L][raw]) continue;
       attempted[L][raw] = 1;
       jobs.push({ raw: raw, chunks: chunkText(raw, 360), got: [], done: false });
@@ -611,6 +616,27 @@
       + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
 
+  var allItems = [];
+
+  /* 版本说明：优先用接口下发的预翻译（切语言零延迟、不依赖模型），没有才回落中文原文 */
+  function noteFor(it) {
+    if (!it) return '';
+    var m = it.notesI18n || {};
+    if (lang !== 'zh' && m[lang]) return m[lang];
+    return it.notes || '';
+  }
+
+  function renderAll() {
+    if (!allItems.length) return;
+    var latest = null;
+    for (var i = 0; i < allItems.length; i++) {
+      if (allItems[i].latest) { latest = allItems[i]; break; }
+    }
+    renderLatest(latest || allItems[0]);
+    renderTimeline(allItems);
+    renderHistory(allItems);
+  }
+
   function renderLatest(it) {
     var box = document.getElementById('latestCard');
     if (!it) {
@@ -622,8 +648,8 @@
         '<div class="lv"><span class="ver-pill">v' + esc(it.version) + '</span>' +
           (it.latest ? '<span class="new-tag">最新版</span>' : '') +
         '</div>' +
-        (it.notes
-          ? '<p class="note">' + esc(it.notes) + '</p>'
+        (noteFor(it)
+          ? '<p class="note" data-no-i18n>' + esc(noteFor(it)) + '</p>'
           : '<p class="note" style="font-style:italic">该版本未填写更新说明。</p>') +
         '<div class="meta-row">' +
           '<span>发布日期 <b>' + esc(fmtDateLong(it.publishedAt)) + '</b></span>' +
@@ -645,15 +671,16 @@
       return;
     }
     box.innerHTML = items.map(function (it) {
-      var hasNotes = !!(it.notes && it.notes.trim());
+      var body = noteFor(it);
+      var hasNotes = !!(body && body.trim());
       return '<div class="log' + (it.latest ? ' on' : '') + '">' +
         '<div class="log-head">' +
           '<span class="v">v' + esc(it.version) + '</span>' +
           (it.latest ? '<span class="new-tag">最新</span>' : '') +
           '<span class="d">' + esc(fmtDate(it.publishedAt)) + '</span>' +
         '</div>' +
-        '<div class="log-body' + (hasNotes ? '' : ' empty') + '">' +
-          (hasNotes ? esc(it.notes) : '该版本未填写更新说明。') +
+        '<div class="log-body' + (hasNotes ? '' : ' empty') + '"' + (hasNotes ? ' data-no-i18n' : '') + '>' +
+          (hasNotes ? esc(body) : '该版本未填写更新说明。') +
         '</div>' +
       '</div>';
     }).join('');
@@ -687,16 +714,10 @@
         return r.json();
       })
       .then(function (d) {
-        var items = (d && d.items) || [];
-        renderLatest(d && d.latest ? d.latest : (items[0] || null));
-        renderTimeline(items);
-        renderHistory(items);
-        // 版本说明是发布者写的中文，收集起来交给 /api/translate
-        notesCache = [];
-        for (var i = 0; i < items.length; i++) {
-          if (items[i].notes) notesCache.push(items[i].notes);
-        }
+        allItems = (d && d.items) || [];
+        renderAll();
         applyI18n();
+        // 预翻译覆盖不到的新版本才走模型兜底
         translateNotes();
       })
       .catch(function (e) {
